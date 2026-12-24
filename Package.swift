@@ -12,7 +12,7 @@ let package = Package(
         // One target per brand. Each depends on StationKit only.
         .target(name: "EcoFlow", dependencies: ["StationKit"]),
         .target(name: "AnkerSolix", dependencies: ["StationKit"]),
-        // Views and the menu bar icon. Knows readings, not protocols.
+        // Views, the menu bar icon and the connection logic. No Bluetooth, no brands.
         .target(name: "StationUI", dependencies: ["StationKit"]),
         // The app: Bluetooth, storage, sign-in. The only place that lists the brands.
         .executableTarget(name: "PowerStationBar", dependencies: ["StationKit", "EcoFlow", "AnkerSolix", "StationUI"]),

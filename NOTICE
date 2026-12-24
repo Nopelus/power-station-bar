@@ -12,9 +12,11 @@ endorse Power Station Bar and are not responsible for it.
 1. ha-ef-ble
    https://github.com/rabits/ha-ef-ble
    By rabits and the ha-ef-ble contributors
-   Licensed under the Apache License, Version 2.0 (the LICENSE file)
+   Licensed under the Apache License, Version 2.0 (the LICENSE file). Its own
+   copy of the license carries the line "Copyright 2013-2017 Docker, Inc."
 
-   Used in: Sources/EcoFlow and its tests
+   Used in: Sources/EcoFlow and its tests, scripts/fixtures/ecoflow.py, and
+   Sources/PowerStationBar/SignIn/EcoFlow/EcoFlowLogin.swift
    Changes: ported from Python to Swift in 2026. Covers the connection
    handshake, encryption, packet format and the fields the app shows, for
    portable power stations only. Code that changes settings was left out.
@@ -24,7 +26,7 @@ endorse Power Station Bar and are not responsible for it.
    https://github.com/flip-dots/SolixBLE
    Licensed under the MIT License, reproduced in full below
 
-   Used in: Sources/AnkerSolix and its tests
+   Used in: Sources/AnkerSolix and its tests, and scripts/fixtures
    Changes: ported from Python to Swift in 2026. Covers the connection
    handshake, encryption, packet format and the fields the app shows, for
    portable power stations only. Code that changes settings was left out.

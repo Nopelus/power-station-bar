@@ -29,7 +29,7 @@ A new model starts as `.untested`. It becomes `.verified` only when someone has 
 
 ## A new brand
 
-1. Add a target and a test target to `Package.swift`. The target depends on `StationKit` only.
+1. Add a target and a test target to `Package.swift`, and add the target to the dependencies of `PowerStationBar`. The new target depends on `StationKit` only.
 2. Write a driver and a session.
 3. Add the driver to the app's list of brands in [Brands.swift](../Sources/PowerStationBar/Brands.swift). Nothing else in the app should need to change. If it does, open an issue first so we can talk about it.
 4. Add tests, the README rows, the NOTICE entry and a changelog line.

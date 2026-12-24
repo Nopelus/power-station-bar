@@ -3,7 +3,7 @@
 #
 #   scripts/build-app.sh [version] [--zip]
 #
-# The version comes from the argument, else from the VERSION file, else it is 0.0.0.
+# The version comes from the argument, else from the latest git tag, else it is 0.0.0.
 # BUILD_PATH sets the folder for intermediate files, .build by default.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -21,7 +21,7 @@ for argument in "$@"; do
         *) version="${argument#v}" ;;
     esac
 done
-if [[ -z "$version" ]]; then version="$(cat VERSION 2>/dev/null || echo 0.0.0)"; fi
+if [[ -z "$version" ]]; then version="$(git describe --tags --abbrev=0 2>/dev/null || echo 0.0.0)"; version="${version#v}"; fi
 if [[ ! "$version" =~ ^[0-9]+(\.[0-9]+){1,2}$ ]]; then echo "Not a version: $version" >&2; exit 2; fi
 
 # `swift build --arch arm64 --arch x86_64` needs Xcode, so build each architecture and join them.
