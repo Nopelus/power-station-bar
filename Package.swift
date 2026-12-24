@@ -2,10 +2,10 @@
 import PackageDescription
 
 let package = Package(
-    name: "Joulebar",
+    name: "PowerStationBar",
     defaultLocalization: "en",
     platforms: [.macOS(.v14)],
-    products: [.executable(name: "Joulebar", targets: ["Joulebar"])],
+    products: [.executable(name: "PowerStationBar", targets: ["PowerStationBar"])],
     targets: [
         // What a power station is. No Bluetooth, no brands, no UI.
         .target(name: "StationKit"),
@@ -13,13 +13,13 @@ let package = Package(
         .target(name: "EcoFlow", dependencies: ["StationKit"]),
         .target(name: "AnkerSolix", dependencies: ["StationKit"]),
         // Views and the menu bar icon. Knows readings, not protocols.
-        .target(name: "JoulebarUI", dependencies: ["StationKit"]),
+        .target(name: "StationUI", dependencies: ["StationKit"]),
         // The app: Bluetooth, storage, sign-in. The only place that lists the brands.
-        .executableTarget(name: "Joulebar", dependencies: ["StationKit", "EcoFlow", "AnkerSolix", "JoulebarUI"]),
+        .executableTarget(name: "PowerStationBar", dependencies: ["StationKit", "EcoFlow", "AnkerSolix", "StationUI"]),
 
         .testTarget(name: "StationKitTests", dependencies: ["StationKit"]),
         .testTarget(name: "EcoFlowTests", dependencies: ["EcoFlow"]),
         .testTarget(name: "AnkerSolixTests", dependencies: ["AnkerSolix"]),
-        .testTarget(name: "JoulebarUITests", dependencies: ["JoulebarUI"]),
+        .testTarget(name: "StationUITests", dependencies: ["StationUI"]),
     ]
 )
