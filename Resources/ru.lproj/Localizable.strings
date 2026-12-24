@@ -80,10 +80,8 @@
 "tryAgain" = "Попробовать ещё раз";
 "cancel" = "Отмена";
 "more" = "Ещё";
-"signInButton" = "Войти в браузере";
 /* %@ is a brand */
 "signInMenu" = "Войти в %@…";
-"signInOtherWayMenu" = "Войти в %@ другим способом…";
 "openSettings" = "Открыть настройки";
 "chooseAnotherButton" = "Выбрать другую станцию";
 "chooseAnotherMenu" = "Выбрать другую станцию…";
@@ -108,16 +106,24 @@
 
 /* Sign-in window. %@ is a brand */
 "signInTitle" = "Вход в %@";
-"signInMessage" = "Для аккаунтов с паролем или если ты знаешь номер аккаунта. Пароль уходит только в %@ и не сохраняется.";
-"signInMethod" = "Способ";
-"signInWithPassword" = "Email и пароль";
-"signInWithID" = "Номер аккаунта";
+"signInMessage" = "Это нужно один раз. Приложение возьмёт только номер аккаунта, а пароль не сохранит.";
+"continueWithApple" = "Продолжить с Apple";
+"signInOr" = "или";
+"signInOtherWays" = "Другие способы";
+"signInInBrowser" = "Войти в своём браузере…";
+"signInWithID" = "Ввести номер аккаунта…";
 "email" = "Email";
 "password" = "Пароль";
 "accountID" = "Номер аккаунта";
+"accountIDMessage" = "Если ты уже знаешь номер своего аккаунта, введи его здесь.";
 "accountIDHint" = "От 6 до 20 цифр";
 "signIn" = "Войти";
 "save" = "Сохранить";
+"back" = "Назад";
+/* Below the web page. %@ is a brand */
+"regionHint" = "%@ предлагает регистрацию? Значит, аккаунт в другом регионе. Новый не создавай.";
+"regionEurope" = "Сменить на Европу";
+"regionAmerica" = "Сменить на Америку";
 "signInFailed" = "Не удалось войти. Проверь email и пароль.";
 "signInServerError" = "Сервер %1$@ ответил ошибкой %2$ld";
 /* A message from the server, %1$@ is a brand */

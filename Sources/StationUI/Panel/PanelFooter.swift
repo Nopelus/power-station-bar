@@ -32,7 +32,6 @@ struct PanelFooter: View {
             Button(text(.chooseAnotherMenu)) { perform(.chooseAnother) }
             ForEach(state.accountBrands) { brand in
                 Button(text(.signInMenu, brand.name)) { perform(.signIn(driverID: brand.id)) }
-                Button(text(.signInOtherWayMenu, brand.name)) { perform(.signInAnotherWay(driverID: brand.id)) }
             }
             Divider()
             Button(text(.copyDiagnostics)) { perform(.copyDiagnostics) }

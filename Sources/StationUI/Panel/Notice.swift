@@ -54,7 +54,7 @@ extension PanelState {
     }
 
     private func signInButtons(_ text: Localization) -> [Notice.Button] {
-        station.map { [.init(title: text(.signInButton), action: .signIn(driverID: $0.driverID))] } ?? []
+        station.map { [.init(title: text(.signInMenu, brand ?? ""), action: .signIn(driverID: $0.driverID))] } ?? []
     }
 
     private func chooseAnotherButton(_ text: Localization) -> Notice.Button {

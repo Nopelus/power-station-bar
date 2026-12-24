@@ -16,7 +16,7 @@ The first version.
 - Open at login
 - EcoFlow portable power stations. DELTA 3 is verified on a real station, the other models are untested
 - Anker SOLIX portable power stations, all untested
-- Three ways to give the EcoFlow account ID: a guide in the browser, by hand, or with email and password
+- Sign-in to EcoFlow with Apple or with email and password: the app takes the account ID by itself. A guide for the browser and entering the ID by hand are there too
 - "Pause for 10 Minutes", which frees the station for the phone app
 - "Copy Diagnostics", for reports about a model or a bug
 

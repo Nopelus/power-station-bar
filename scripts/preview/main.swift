@@ -217,6 +217,66 @@ struct ReadmeBar: View {
     }
 }
 
+/// One step of the guide in the README, on a grey card.
+struct Step<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        content
+            .compositingGroup()
+            .shadow(color: .black.opacity(0.14), radius: 14, y: 5)
+            .frame(width: 400)
+            .padding(.vertical, 28)
+            .background(Color(white: 0.93), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+    }
+}
+
+/// The part of System Settings with the button that lets the app open for the first time, in the words of macOS.
+struct OpenAnyway: View {
+    @Environment(\.localization) private var text
+
+    var body: some View {
+        let isRussian = text.locale.language.languageCode == .russian
+        VStack(alignment: .leading, spacing: 10) {
+            Text(isRussian ? "Безопасность" : "Security").font(.headline)
+            VStack(alignment: .leading, spacing: 10) {
+                Text(isRussian ? "Файл «Power Station Bar» заблокирован для защиты Вашего Mac." : "“Power Station Bar” was blocked to protect your Mac.")
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack {
+                    Spacer()
+                    Text(isRussian ? "Все равно открыть" : "Open Anyway")
+                        .padding(.horizontal, 10).padding(.vertical, 4)
+                        .background(.quaternary, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                        .padding(4)
+                        .overlay { RoundedRectangle(cornerRadius: 9, style: .continuous).strokeBorder(.blue, lineWidth: 2) }
+                }
+            }
+            .padding(12)
+            .background(Color(white: 0.96), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        }
+        .font(.system(size: 13))
+        .padding(16)
+        .frame(width: 340)
+        .background(.white, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+}
+
+struct SignInWindow: View {
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 8) {
+                ForEach([Color.red, .yellow, .green], id: \.self) { Circle().fill($0.opacity(0.85)).frame(width: 12, height: 12) }
+                Spacer()
+            }
+            .padding(12)
+            EcoFlowSignInView(openGuide: {}, onAccountID: { _ in })
+        }
+        .fixedSize()
+        .background(Color(nsColor: .windowBackgroundColor))
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+}
+
 // MARK: Main
 
 let resources = URL(filePath: CommandLine.arguments[1])
@@ -233,6 +293,14 @@ if CommandLine.arguments.contains("--readme") {
     try render(Card(state: withReading(.live)).localized(english), appearance: .aqua, to: "panel-light")
     try render(Card(state: withReading(.live)).localized(english), appearance: .darkAqua, to: "panel-dark")
     try render(ReadmeBar().localized(english), appearance: .aqua, to: "menubar")
+    for (language, text) in [("en", english), ("ru", localization("ru", "ru_RU"))] {
+        let nearby = panel(.choosing) { $0.candidates = Array(candidates.prefix(1)) }
+        let signIn = panel(.needsCredential) { $0.station = station() }
+        try render(Step { OpenAnyway() }.localized(text), appearance: .aqua, to: "guide-open-\(language)")
+        try render(Step { Card(state: nearby) }.localized(text), appearance: .aqua, to: "guide-choose-\(language)")
+        try render(Step { Card(state: signIn) }.localized(text), appearance: .aqua, to: "guide-sign-in-\(language)")
+        try render(Step { SignInWindow() }.localized(text), appearance: .aqua, to: "guide-window-\(language)")
+    }
 } else {
     // Increased contrast is missing here: macOS applies it only from System Settings.
     let appearances: [(String, NSAppearance.Name)] = [("light", .aqua), ("dark", .darkAqua)]

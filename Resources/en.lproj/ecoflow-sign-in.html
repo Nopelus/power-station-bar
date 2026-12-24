@@ -36,6 +36,26 @@ a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 small { display: block; margin-top: 10px; color: var(--muted); font-size: 14px; }
 small a { color: var(--accent); }
 kbd { font: inherit; padding: 1px 6px; border: 1px solid var(--line); border-radius: 5px; }
+/* The pictures are small models of a browser window. */
+.browser { margin-top: 16px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--page); font-size: 12px; line-height: 1.4; }
+.bar { display: flex; align-items: center; gap: 6px; padding: 8px 10px; }
+.bar i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+.address { flex: 1; margin-left: 8px; padding: 3px 10px; border-radius: 6px; background: var(--card); color: var(--muted); text-align: center; }
+.bookmarks { display: flex; gap: 14px; align-items: center; min-height: 32px; padding: 4px 12px; border-block: 1px solid var(--line); color: var(--muted); }
+.ours { padding: 2px 8px; border: 1.5px solid var(--accent); border-radius: 6px; color: var(--accent); font-weight: 600; }
+.view { position: relative; display: grid; place-items: center; min-height: 92px; padding: 14px; background: var(--card); }
+.pointer { position: absolute; width: 18px; fill: var(--ink); stroke: var(--card); stroke-width: 1.5; }
+.chip { position: absolute; z-index: 1; left: -1.5px; top: -1.5px; animation: drag 3.6s ease-in-out infinite; }
+.chip .ours { display: block; white-space: nowrap; background: var(--card); }
+.chip .pointer { left: 60%; top: 14px; }
+.target { position: relative; white-space: nowrap; padding: 2px 8px; border: 1.5px dashed var(--accent); border-radius: 6px; color: transparent; }
+@keyframes drag { 0%, 15% { transform: translate(110px, 78px); } 65%, 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .chip { animation: none; } }
+.apple { padding: 7px 22px; border-radius: 7px; background: var(--ink); color: var(--card); font-weight: 600; }
+.dialog { padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); box-shadow: 0 6px 20px rgb(0 0 0 / .14); }
+.dialog div { margin-top: 10px; text-align: right; }
+.dialog b { display: inline-block; padding: 4px 12px; border-radius: 6px; background: var(--accent); color: #fff; }
+.at-bookmark { left: 96px; top: -14px; }
 </style>
 <main>
 <h1>Sign in to EcoFlow</h1>
@@ -45,16 +65,31 @@ kbd { font: inherit; padding: 1px 6px; border: 1px solid var(--line); border-rad
 <h2>1. Drag the button to your bookmarks bar</h2>
 <p>Can’t see the bar? Press <kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>B</kbd>.</p>
 <a class="button bookmark" href="javascript:(()=&gt;{let%20id=&#x27;&#x27;;for(const%20m%20of%20document.cookie.matchAll(/(?:^|;%20)userInfo=([^;]+)/g)){try{const%20u=String(JSON.parse(decodeURIComponent(m[1])).user.userId);if(/^%5Cd{6,20}$/.test(u))id=u}catch(e){}}if(!/(^|%5C.)ecoflow%5C.com$/.test(location.hostname)||!id){alert(&#x27;Sign%20in%20to%20EcoFlow%20first,%20then%20click%20this%20bookmark%20on%20the%20EcoFlow%20site%20that%20opens.&#x27;);return}location.href=&#x27;powerstationbar://ecoflow/user?id=&#x27;+id})()">Send to Power Station Bar</a>
+<div class="browser" role="img" aria-label="Picture: the button is dragged from the page to the bookmarks bar">
+<div class="bar"><i></i><i></i><i></i><span class="address">Power Station Bar</span></div>
+<div class="bookmarks"><span>News</span><span class="target">Send to Power Station Bar<span class="chip"><span class="ours">Send to Power Station Bar</span><svg class="pointer" viewBox="0 0 18 24"><path d="M2 2v17l4.5-4 3 7 3-1.3-3-6.7h6z"/></svg></span></span><span>Mail</span></div>
+<div class="view"></div>
+</div>
 </li>
 <li>
 <h2>2. Sign in to your account</h2>
 <p>This opens the real Apple page.</p>
 <a class="button" target="_blank" rel="noreferrer" href="https://api-e.ecoflow.com/auth/oauth/webLogin/apple4website?returnTo=https://eu.ecoflow.com/">Sign in with Apple</a>
 <small>Account from the Americas? <a target="_blank" rel="noreferrer" href="https://api-a.ecoflow.com/auth/oauth/webLogin/apple4website?returnTo=https://us.ecoflow.com/">Sign in there</a>. If EcoFlow offers to register, your account is in the other region: don’t create a new one.</small>
+<div class="browser" role="img" aria-label="Picture: Apple’s sign-in page">
+<div class="bar"><i></i><i></i><i></i><span class="address">appleid.apple.com</span></div>
+<div class="bookmarks"><span>News</span><span class="ours">Send to Power Station Bar</span><span>Mail</span></div>
+<div class="view"><span class="apple">Sign in with Apple</span></div>
+</div>
 </li>
 <li>
 <h2>3. Click the bookmark on the EcoFlow site</h2>
-<p>Your account ID goes to the app, and it connects to the station. After that you can delete the bookmark.</p>
+<p>The browser asks whether to open the app. Agree, then click <b>Connect</b> in the app. After that you can delete the bookmark.</p>
+<div class="browser" role="img" aria-label="Picture: the bookmark is clicked on the EcoFlow site, and the browser asks to open the app">
+<div class="bar"><i></i><i></i><i></i><span class="address">ecoflow.com</span></div>
+<div class="bookmarks"><span>News</span><span class="ours">Send to Power Station Bar</span><span>Mail</span></div>
+<div class="view"><svg class="pointer at-bookmark" viewBox="0 0 18 24"><path d="M2 2v17l4.5-4 3 7 3-1.3-3-6.7h6z"/></svg><span class="dialog">Open Power Station Bar?<div><b>Open</b></div></span></div>
+</div>
 </li>
 </ol>
 <p>The app never sees your password, and the account ID stays on this Mac.</p>

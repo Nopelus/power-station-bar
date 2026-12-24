@@ -27,7 +27,7 @@ public enum Phrase: String, CaseIterable, Sendable {
 
     // Buttons and menus
     case pauseButton, pauseHelp, resumeButton, tryAgain, cancel, more
-    case signInButton, signInMenu, signInOtherWayMenu, openSettings
+    case signInMenu, openSettings
     case chooseAnotherButton, chooseAnotherMenu
     case showInMenuBar, showBattery, showPercent, showPower
     case launchAtLogin, launchAtLoginFailed
@@ -38,8 +38,10 @@ public enum Phrase: String, CaseIterable, Sendable {
     case linkTitle, linkMessage, linkConfirm, saveFailed
 
     // Sign-in window
-    case signInTitle, signInMessage, signInMethod, signInWithPassword, signInWithID
-    case email, password, accountID, accountIDHint, signIn, save
+    case signInTitle, signInMessage, continueWithApple, signInOr
+    case signInOtherWays, signInInBrowser, signInWithID
+    case email, password, accountID, accountIDMessage, accountIDHint, signIn, save, back
+    case regionHint, regionEurope, regionAmerica
     case signInFailed, signInServerError, signInServerMessage
 
     // About and the Edit menu

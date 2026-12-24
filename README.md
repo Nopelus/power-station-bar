@@ -64,6 +64,9 @@ You need macOS 14 or later and a Mac with Bluetooth, Apple silicon or Intel.
 2. Move **Power Station Bar** to the Applications folder.
 3. Open it. macOS says that it can't check the app, because the app is not notarised by Apple. Click **Done**, not **Move to Trash**.
 4. Open **System Settings › Privacy & Security**, scroll down to **Security** and click **Open Anyway**. The button is there for about an hour after you tried to open the app.
+
+   <img src="docs/images/guide-open-en.png" width="400" alt="System Settings: Power Station Bar was blocked, with the Open Anyway button">
+
 5. Confirm, and enter your Mac password.
 
 You do this once for each version you download. On macOS 14, Control-clicking the app and choosing **Open** works too; from macOS 15 on it does not.
@@ -75,18 +78,38 @@ The rest of your Mac's protection stays on, and there is no need to turn anythin
 1. Allow Bluetooth when macOS asks.
 2. Close the brand's app on your phone. A station accepts one Bluetooth connection at a time.
 3. Choose your station in the panel. The app asks even when it finds only one, because it could be a neighbour's. It remembers your choice and connects by itself from then on.
+
+   <img src="docs/images/guide-choose-en.png" width="400" alt="The panel asks whether to connect to a DELTA 3">
+
 4. **Anker SOLIX:** no account is needed. Some stations ask you to press a button on them the first time you connect.
-5. **EcoFlow:** the station only talks to its owner, so the app needs the numeric ID of your EcoFlow account, once. There are three ways to give it:
-   - **In the browser, with an Apple account.** Click **Sign In in Browser** in the panel. A short guide opens: drag its button to the bookmarks bar, sign in with Apple, and click the bookmark on the EcoFlow site. Let the browser open Power Station Bar, then click **Connect**.
-   - **With email and password.** Open the **⋯** menu in the panel and choose **Sign In to EcoFlow Another Way…**. The password goes to EcoFlow only and is not stored.
-   - **By hand**, if you know the ID. It is in the same window, under **Account ID**.
+5. **EcoFlow:** the station only talks to its owner, so sign in once. Click **Sign In to EcoFlow…** in the panel.
+
+   <img src="docs/images/guide-sign-in-en.png" width="400" alt="The panel with the Sign In to EcoFlow button">
+
+   Then choose how you sign in to EcoFlow on your phone: **Continue with Apple**, or your email and password.
+
+   <img src="docs/images/guide-window-en.png" width="400" alt="The sign-in window: Continue with Apple, or email and password">
+
+   That's all. The app takes the account ID by itself, closes the window and connects to the station.
+
+<details>
+<summary>Other ways to sign in</summary>
+
+Both are in the sign-in window, under **Other Ways**.
+
+- **Sign In in My Browser** is for those who would rather not type their Apple password in an app, or whose passwords are in the browser. It takes one more step, a bookmark, and opens a guide with pictures.
+- **Enter the Account ID**, if you already know the number.
+
+If EcoFlow offers to register, your account is in its other region. Don't create a new one: click **Switch to Europe** or **Switch to America** at the bottom of the window.
+
+</details>
 
 After that, everything happens between your Mac and the station. To start the app with your Mac, turn on **Open at Login** in the **⋯** menu.
 
 ## Privacy
 
 - The EcoFlow account ID is kept in your Mac's Keychain. The password is never saved.
-- The app contacts EcoFlow only if you sign in with email and password. The browser guide opens EcoFlow's site in your browser.
+- The app goes online only when you sign in to EcoFlow. **Continue with Apple** shows the real pages of EcoFlow and Apple in a window of the app, with the address at the top. The app reads nothing there but EcoFlow's account cookie, and all cookies are gone when the window closes.
 - The app never changes a station's settings, but some Anker stations register it as a client while connecting.
 - Readings, the chart's history and your choice of station stay on your Mac.
 

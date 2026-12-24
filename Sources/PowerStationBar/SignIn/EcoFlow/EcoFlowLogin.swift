@@ -3,7 +3,7 @@
 import Foundation
 import StationUI
 
-/// The only network request of the app: asks EcoFlow for the account ID. Runs only when the person presses Sign In.
+/// Asks EcoFlow for the account ID with an email and a password. Runs only when the person presses Sign In.
 enum EcoFlowLogin {
     enum Failure: Error {
         case rejected

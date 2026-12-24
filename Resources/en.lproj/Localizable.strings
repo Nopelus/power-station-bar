@@ -80,10 +80,8 @@
 "tryAgain" = "Try Again";
 "cancel" = "Cancel";
 "more" = "More";
-"signInButton" = "Sign In in Browser";
 /* %@ is a brand */
 "signInMenu" = "Sign In to %@…";
-"signInOtherWayMenu" = "Sign In to %@ Another Way…";
 "openSettings" = "Open Settings";
 "chooseAnotherButton" = "Choose Another Station";
 "chooseAnotherMenu" = "Choose Another Station…";
@@ -108,16 +106,24 @@
 
 /* Sign-in window. %@ is a brand */
 "signInTitle" = "Sign In to %@";
-"signInMessage" = "For accounts with a password, or if you know your account ID. The password goes only to %@ and is never saved.";
-"signInMethod" = "Method";
-"signInWithPassword" = "Email and Password";
-"signInWithID" = "Account ID";
+"signInMessage" = "Do this once. The app takes only your account ID, and your password is never saved.";
+"continueWithApple" = "Continue with Apple";
+"signInOr" = "or";
+"signInOtherWays" = "Other Ways";
+"signInInBrowser" = "Sign In in My Browser…";
+"signInWithID" = "Enter the Account ID…";
 "email" = "Email";
 "password" = "Password";
 "accountID" = "Account ID";
+"accountIDMessage" = "If you already know the numeric ID of your account, enter it here.";
 "accountIDHint" = "6 to 20 digits";
 "signIn" = "Sign In";
 "save" = "Save";
+"back" = "Back";
+/* Below the web page. %@ is a brand */
+"regionHint" = "%@ offers to register? Then your account is in the other region. Don’t create a new one.";
+"regionEurope" = "Switch to Europe";
+"regionAmerica" = "Switch to America";
 "signInFailed" = "Couldn’t sign in. Check the email and password.";
 "signInServerError" = "The %1$@ server replied with error %2$ld";
 /* A message from the server, %1$@ is a brand */

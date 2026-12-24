@@ -22,8 +22,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         super.init()
         for brand in services.brands {
             let driverID = brand.driver.id
-            signIns[driverID] = brand.makeSignIn? { [controller] accountID in
-                try await controller.signIn(driverID: driverID, accountID: accountID)
+            signIns[driverID] = brand.makeSignIn? { [weak self] accountID in
+                try await self?.controller.signIn(driverID: driverID, accountID: accountID)
+                self?.statusItem?.open()
             }
         }
     }
@@ -89,9 +90,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func perform(_ action: PanelAction) {
         switch action {
         case .signIn(let driverID):
-            statusItem?.close()
-            signIns[driverID]?.openInBrowser()
-        case .signInAnotherWay(let driverID):
             statusItem?.close()
             signIns[driverID]?.showWindow()
         case .choose(let station): controller.send(.choose(station))

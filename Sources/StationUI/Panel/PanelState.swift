@@ -30,7 +30,6 @@ public struct PanelState: Sendable {
 /// What a person can do in the panel.
 public enum PanelAction: Equatable, Sendable {
     case signIn(driverID: String)
-    case signInAnotherWay(driverID: String)
     case choose(Candidate.ID)
     case chooseAnother
     case cancelChoosing
