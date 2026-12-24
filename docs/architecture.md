@@ -43,6 +43,9 @@ The app keeps these promises to a session:
 2. `start()` is called once, when notifications are on.
 3. `receive(_:)` is called for every notification, in order. A notification can hold a part of a message or several of them, so sessions keep their own buffer.
 4. `poll()` is called every `pollInterval` seconds, if the session sets one.
+5. Writes wait for the station's confirmation, unless the session says with `acknowledgesWrites` that the station sends none.
+
+Whatever else a driver needs from the advertisement travels in the `connectionHint` of the `Station`. The app passes it back unread.
 
 ## Errors
 
@@ -60,6 +63,7 @@ In a `Reading`, `nil` means "the station has not told us", and it is never shown
 
 - **Read only.** Sessions send what is needed to connect and to ask for data. They never change a setting. The Anker handshake includes the Mac's time and time zone, because the station expects them, and some Anker stations register the app as a client.
 - **Private by default.** A station's `id` can be its serial number or Bluetooth address. It is never logged in full.
+- **Ask first.** The app never connects to a station the person has not chosen. It could be a neighbour's, and connecting can send something derived from the account.
 - **Brands stay apart.** A brand target depends on `StationKit` only. The app is the one place that lists the brands.
 
 To add a model or a brand, see [Adding a station](adding-a-station.md).
