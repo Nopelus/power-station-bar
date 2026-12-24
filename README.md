@@ -13,6 +13,13 @@
 </p>
 
 <p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/desktop-en-dark.jpg">
+    <img src="docs/images/desktop-en-light.jpg" width="960" alt="A Mac desktop with the app's panel open under its item in the menu bar, sample data">
+  </picture>
+</p>
+
+<p align="center">
   <img src="docs/images/menubar.png" width="429" alt="The station's charge in the menu bar">
 </p>
 

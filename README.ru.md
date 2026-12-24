@@ -13,6 +13,13 @@
 </p>
 
 <p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/desktop-ru-dark.jpg">
+    <img src="docs/images/desktop-ru-light.jpg" width="960" alt="Рабочий стол Mac: под значком в строке меню открыта панель приложения, данные для примера">
+  </picture>
+</p>
+
+<p align="center">
   <img src="docs/images/menubar.png" width="429" alt="Заряд станции в строке меню">
 </p>
 
