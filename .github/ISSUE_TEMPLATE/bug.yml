@@ -1,0 +1,57 @@
+name: Something is wrong
+description: The app misbehaves with a station from the supported list
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Issues are public.** Please leave out your station's serial number, your account ID, email and password. Check screenshots for them too.
+
+        The [troubleshooting section](https://github.com/Nopelus/power-station-bar#troubleshooting) covers the most common problems.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to make it happen again
+      placeholder: |
+        1. Open the panel
+        2. ...
+  - type: input
+    id: station
+    attributes:
+      label: Station model
+      placeholder: EcoFlow DELTA 3
+    validations:
+      required: true
+  - type: input
+    id: app-version
+    attributes:
+      label: Power Station Bar version
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: macos-version
+    attributes:
+      label: macOS version
+      description: Apple menu, About This Mac
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: Choose "Copy Diagnostics" in the app's menu and paste the text here. Read it before you post.
+      render: text
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Before you post
+      options:
+        - label: I checked that there is no serial number, account ID, email or password in this report.
+          required: true

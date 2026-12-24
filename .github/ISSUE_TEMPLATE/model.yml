@@ -1,0 +1,71 @@
+name: Model report
+description: Tell us how the app works with a station marked "untested"
+title: "Model report: "
+labels: [model report]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. This is how a model moves from "untested" to "verified". [How to check a station](https://github.com/Nopelus/power-station-bar/blob/main/docs/reporting-a-model.md) takes about ten minutes.
+
+        **Issues are public.** Never post the serial number, not even a part of it, or your account ID. The serial is also printed on the station and shown in the brand's app, so check photos and screenshots.
+  - type: input
+    id: model
+    attributes:
+      label: Exact model
+      description: As printed on the station, with region or voltage if you know it
+      placeholder: Anker SOLIX C1000 Gen 2, 230 V
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result
+      options:
+        - Everything matches
+        - Connects, but some values are wrong or missing
+        - Is found, but does not connect
+        - Is not found
+    validations:
+      required: true
+  - type: textarea
+    id: comparison
+    attributes:
+      label: Comparison
+      description: What Power Station Bar shows next to what the station's own screen shows. Leave out what you could not check.
+      value: |
+        | Situation | Value | Power Station Bar | Station |
+        | --- | --- | --- | --- |
+        | Idle | Charge, % | | |
+        | Charging from the wall | Input, W | | |
+        | Device on an AC outlet | Output, W | | |
+        | Device on USB | Output, W | | |
+        | Solar or car input | Input, W | | |
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: Choose "Copy Diagnostics" in the app's menu and paste the text here. Read it before you post.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: app-version
+    attributes:
+      label: Power Station Bar version
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: Station firmware
+      description: If the brand's app shows it
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Before you post
+      options:
+        - label: I checked that there is no serial number or account ID in the text or pictures.
+          required: true
