@@ -7,26 +7,11 @@ struct ChargeView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(level)
-                    .font(.system(size: 34, weight: .semibold))
-                    .monospacedDigit()
-                    .foregroundStyle(state.isLive ? .primary : .secondary)
-                if state.isLow {
-                    Label(text(.lowBattery), systemImage: "exclamationmark.triangle.fill")
-                        .labelStyle(.titleAndIcon)
-                        .font(.subheadline)
-                        .foregroundStyle(Color.warningText)
-                }
-                Spacer()
-                if let remaining = state.remaining(text) {
-                    Text(remaining)
-                        .font(.subheadline)
-                        .monospacedDigit()
-                        .foregroundStyle(.secondary)
-                }
+            // The time left matters more than the words of the warning, so in a long language only its sign stays.
+            ViewThatFits(in: .horizontal) {
+                headline(warning: .titleAndIcon)
+                headline(warning: .iconOnly)
             }
-            .lineLimit(1)
             bar
         }
         .accessibilityElement(children: .ignore)
@@ -34,6 +19,30 @@ struct ChargeView: View {
         .accessibilityValue(
             [level, state.isLow ? text(.lowBattery) : nil, state.remaining(text, spelledOut: true)]
                 .compactMap { $0 }.joined(separator: ", "))
+    }
+
+    private func headline(warning: some LabelStyle) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(level)
+                .font(.system(size: 34, weight: .semibold))
+                .monospacedDigit()
+                .foregroundStyle(state.isLive ? .primary : .secondary)
+            if state.isLow {
+                Label(text(.lowBattery), systemImage: "exclamationmark.triangle.fill")
+                    .labelStyle(warning)
+                    .font(.subheadline)
+                    .foregroundStyle(Color.warningText)
+                    .help(text(.lowBattery))
+            }
+            Spacer()
+            if let remaining = state.remaining(text) {
+                Text(remaining)
+                    .font(.subheadline)
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .lineLimit(1)
     }
 
     private var level: String { state.reading?.battery.map(text.percent) ?? text(.noValue) }
