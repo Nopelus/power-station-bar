@@ -1,0 +1,136 @@
+/* Connection status, shown at the top of the panel */
+"statusStarting" = "Starting…";
+"statusSearching" = "Searching…";
+"statusChoosing" = "Choose a station";
+"statusChecking" = "Checking account…";
+"statusConnecting" = "Connecting…";
+"statusConfirming" = "Press the button";
+"statusPaused" = "Paused until %@";
+"statusNeedsSignIn" = "Sign-in needed";
+"statusWrongAccount" = "Another account";
+"statusNoAccess" = "No Keychain access";
+"statusBluetoothOff" = "Bluetooth is off";
+"statusBluetoothDenied" = "No Bluetooth access";
+"statusBluetoothUnsupported" = "No Bluetooth";
+"statusCharging" = "Charging";
+"statusDischarging" = "Discharging";
+"statusIdle" = "Idle";
+"failureCouldNotConnect" = "Couldn’t connect";
+"failureIncompatible" = "Not supported";
+"failureNoResponse" = "No response";
+"failureConnectionLost" = "Connection lost";
+"failureRefused" = "Connection refused";
+"failureUnexpectedData" = "Unexpected data";
+"failureNoNewData" = "No new data";
+
+/* What is going on and what to do about it */
+"noticeSearching" = "This usually takes a few seconds.";
+"noticeOthersNearby" = "Your station isn’t in range, but there is another one nearby.";
+"noticeConfirming" = "Press the button on the station to let this Mac in.";
+"noticeReadingCredential" = "Reading your account ID from the Keychain. If macOS asks for permission, choose Always Allow.";
+"noticeCredentialUnavailable" = "The Keychain didn’t give access to your account ID. Try again and choose Always Allow, or sign in again.";
+"noticeSignIn" = "Sign in once so the station knows you’re the owner. After that it all works over Bluetooth, without the internet.";
+/* %@ is a brand */
+"noticeWrongAccount" = "This station belongs to another %@ account. Sign in to the one you use in the app on your phone.";
+"noticeBluetoothOff" = "Turn on Bluetooth on your Mac and the station will connect by itself.";
+"noticeBluetoothDenied" = "Allow Bluetooth access in System Settings.";
+"noticeBluetoothUnsupported" = "This Mac has no Bluetooth, so it can’t reach the station.";
+"noticeRetrying" = "Reconnecting automatically. If the %@ app is open on your phone, close it.";
+"noticeIncompatible" = "The station was found, but it speaks in a way this version doesn’t know. A report helps to add it.";
+"chooseConfirm" = "Connect to this station? Choose it only if it’s yours.";
+/* Plural forms are in Localizable.stringsdict */
+"chooseNone" = "Looking for stations nearby…";
+
+/* Readings */
+"charge" = "Charge";
+"lowBattery" = "Low battery";
+"timeToFull" = "%@ to full";
+"timeLeft" = "%@ left";
+"dataFrom" = "As of %@";
+"powerIn" = "Input";
+"powerOut" = "Output";
+"portACIn" = "Wall outlet";
+"portSolarIn" = "Solar";
+"portCarIn" = "Car";
+"portDCIn" = "DC";
+"portUSBIn" = "USB";
+"portACOut" = "AC outlets";
+"portUSBOut" = "USB";
+"portDCOut" = "12 V";
+"watts" = "%@ W";
+"wattHours" = "%@ Wh";
+"kilowattHours" = "%@ kWh";
+"percent" = "%@%%";
+"noValue" = "—";
+
+/* Chart */
+"chartMetric" = "Show";
+"chartPower" = "Power";
+"chartCharge" = "Charge";
+"chartRange" = "Period";
+"chartHour" = "1 h";
+"chartDay" = "24 h";
+"chartEmpty" = "The chart appears in a couple of minutes";
+"chartTime" = "Time";
+
+/* Buttons and menus */
+"pauseButton" = "Pause for 10 Minutes";
+"pauseHelp" = "Disconnects, so that your phone can connect to the station";
+"resumeButton" = "Connect Now";
+"tryAgain" = "Try Again";
+"cancel" = "Cancel";
+"more" = "More";
+"signInButton" = "Sign In in Browser";
+/* %@ is a brand */
+"signInMenu" = "Sign In to %@…";
+"signInOtherWayMenu" = "Sign In to %@ Another Way…";
+"openSettings" = "Open Settings";
+"chooseAnotherButton" = "Choose Another Station";
+"chooseAnotherMenu" = "Choose Another Station…";
+"showInMenuBar" = "Show in Menu Bar";
+"showBattery" = "Battery";
+"showPercent" = "Battery and Percentage";
+"showPower" = "Battery, Percentage, and Power";
+"launchAtLogin" = "Open at Login";
+"launchAtLoginFailed" = "Couldn’t change the login setting";
+"copyDiagnostics" = "Copy Diagnostics";
+/* %@ is the name of the app */
+"about" = "About %@";
+"quit" = "Quit %@";
+"untestedModel" = "Not yet tested on this model.";
+"reportResults" = "Report Results";
+
+/* Confirming an account that came from a browser. %1$@ is a brand, %2$@ the last four digits */
+"linkTitle" = "Connect with this %1$@ account?";
+"linkMessage" = "The browser handed over an account ID that ends in %@. Agree only if you are signing in right now.";
+"linkConfirm" = "Connect";
+"saveFailed" = "Couldn’t save the account ID in the Keychain";
+
+/* Sign-in window. %@ is a brand */
+"signInTitle" = "Sign In to %@";
+"signInMessage" = "For accounts with a password, or if you know your account ID. The password goes only to %@ and is never saved.";
+"signInMethod" = "Method";
+"signInWithPassword" = "Email and Password";
+"signInWithID" = "Account ID";
+"email" = "Email";
+"password" = "Password";
+"accountID" = "Account ID";
+"accountIDHint" = "6 to 20 digits";
+"signIn" = "Sign In";
+"save" = "Save";
+"signInFailed" = "Couldn’t sign in. Check the email and password.";
+"signInServerError" = "The %1$@ server replied with error %2$ld";
+/* A message from the server, %1$@ is a brand */
+"signInServerMessage" = "%1$@: %2$@";
+
+/* About window */
+"aboutNotice" = "An unofficial open-source app. Not affiliated with or endorsed by the makers of the stations.";
+"aboutLink" = "Source code and help";
+
+/* Main menu, needed for the keyboard shortcuts */
+"closeWindow" = "Close";
+"editMenu" = "Edit";
+"cut" = "Cut";
+"copy" = "Copy";
+"paste" = "Paste";
+"selectAll" = "Select All";

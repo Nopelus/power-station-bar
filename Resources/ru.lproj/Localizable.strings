@@ -1,0 +1,136 @@
+/* Connection status, shown at the top of the panel */
+"statusStarting" = "Запуск…";
+"statusSearching" = "Поиск…";
+"statusChoosing" = "Выбери станцию";
+"statusChecking" = "Проверка аккаунта…";
+"statusConnecting" = "Подключение…";
+"statusConfirming" = "Нажми кнопку";
+"statusPaused" = "Отключено до %@";
+"statusNeedsSignIn" = "Нужен вход";
+"statusWrongAccount" = "Другой аккаунт";
+"statusNoAccess" = "Нет доступа к ключам";
+"statusBluetoothOff" = "Bluetooth выключен";
+"statusBluetoothDenied" = "Нет доступа к Bluetooth";
+"statusBluetoothUnsupported" = "Нет Bluetooth";
+"statusCharging" = "Заряжается";
+"statusDischarging" = "Разряжается";
+"statusIdle" = "Не используется";
+"failureCouldNotConnect" = "Не удалось подключиться";
+"failureIncompatible" = "Не поддерживается";
+"failureNoResponse" = "Станция не ответила";
+"failureConnectionLost" = "Связь прервалась";
+"failureRefused" = "Станция отказала";
+"failureUnexpectedData" = "Непонятные данные";
+"failureNoNewData" = "Нет новых данных";
+
+/* What is going on and what to do about it */
+"noticeSearching" = "Обычно это занимает несколько секунд.";
+"noticeOthersNearby" = "Твоей станции рядом нет, но есть другая.";
+"noticeConfirming" = "Нажми кнопку на станции, чтобы разрешить подключение.";
+"noticeReadingCredential" = "Читаю номер аккаунта из «Связки ключей». Если macOS спросит разрешение, выбери «Всегда разрешать».";
+"noticeCredentialUnavailable" = "«Связка ключей» не дала доступ к номеру аккаунта. Попробуй ещё раз и выбери «Всегда разрешать» или войди заново.";
+"noticeSignIn" = "Войди один раз, чтобы станция узнала владельца. Дальше всё работает по Bluetooth без интернета.";
+/* %@ is a brand */
+"noticeWrongAccount" = "Станция привязана к другому аккаунту %@. Войди в тот, что используешь в приложении на телефоне.";
+"noticeBluetoothOff" = "Включи Bluetooth на Маке, и станция подключится сама.";
+"noticeBluetoothDenied" = "Разреши доступ к Bluetooth в Системных настройках.";
+"noticeBluetoothUnsupported" = "На этом Маке нет Bluetooth, поэтому связаться со станцией не получится.";
+"noticeRetrying" = "Подключусь снова автоматически. Если открыто приложение %@ на телефоне, закрой его.";
+"noticeIncompatible" = "Станция нашлась, но эта версия её пока не понимает. Отчёт поможет её добавить.";
+"chooseConfirm" = "Подключиться к этой станции? Выбирай, только если она твоя.";
+/* Plural forms are in Localizable.stringsdict */
+"chooseNone" = "Ищу станции рядом…";
+
+/* Readings */
+"charge" = "Заряд";
+"lowBattery" = "Низкий заряд";
+"timeToFull" = "До полного заряда %@";
+"timeLeft" = "Осталось %@";
+"dataFrom" = "Данные на %@";
+"powerIn" = "Вход";
+"powerOut" = "Выход";
+"portACIn" = "Розетка";
+"portSolarIn" = "Солнце";
+"portCarIn" = "Авто";
+"portDCIn" = "DC";
+"portUSBIn" = "USB";
+"portACOut" = "Розетки";
+"portUSBOut" = "USB";
+"portDCOut" = "12 В";
+"watts" = "%@ Вт";
+"wattHours" = "%@ Вт·ч";
+"kilowattHours" = "%@ кВт·ч";
+"percent" = "%@%%";
+"noValue" = "—";
+
+/* Chart */
+"chartMetric" = "Показатель";
+"chartPower" = "Мощность";
+"chartCharge" = "Заряд";
+"chartRange" = "Период";
+"chartHour" = "1 ч";
+"chartDay" = "24 ч";
+"chartEmpty" = "График появится через пару минут";
+"chartTime" = "Время";
+
+/* Buttons and menus */
+"pauseButton" = "Отключить на 10 минут";
+"pauseHelp" = "Освобождает Bluetooth, чтобы к станции подключился телефон";
+"resumeButton" = "Подключить сейчас";
+"tryAgain" = "Попробовать ещё раз";
+"cancel" = "Отмена";
+"more" = "Ещё";
+"signInButton" = "Войти в браузере";
+/* %@ is a brand */
+"signInMenu" = "Войти в %@…";
+"signInOtherWayMenu" = "Войти в %@ другим способом…";
+"openSettings" = "Открыть настройки";
+"chooseAnotherButton" = "Выбрать другую станцию";
+"chooseAnotherMenu" = "Выбрать другую станцию…";
+"showInMenuBar" = "Показывать в строке меню";
+"showBattery" = "Батарею";
+"showPercent" = "Батарею и проценты";
+"showPower" = "Батарею, проценты и мощность";
+"launchAtLogin" = "Запускать при входе в систему";
+"launchAtLoginFailed" = "Не удалось изменить запуск при входе";
+"copyDiagnostics" = "Скопировать диагностику";
+/* %@ is the name of the app */
+"about" = "О приложении %@";
+"quit" = "Завершить %@";
+"untestedModel" = "Модель ещё не проверена.";
+"reportResults" = "Сообщить";
+
+/* Confirming an account that came from a browser. %1$@ is a brand, %2$@ the last four digits */
+"linkTitle" = "Подключить станцию с этим аккаунтом %1$@?";
+"linkMessage" = "Браузер передал номер аккаунта, который заканчивается на %@. Соглашайся, только если ты сейчас входишь.";
+"linkConfirm" = "Подключить";
+"saveFailed" = "Не удалось сохранить номер аккаунта в «Связке ключей»";
+
+/* Sign-in window. %@ is a brand */
+"signInTitle" = "Вход в %@";
+"signInMessage" = "Для аккаунтов с паролем или если ты знаешь номер аккаунта. Пароль уходит только в %@ и не сохраняется.";
+"signInMethod" = "Способ";
+"signInWithPassword" = "Email и пароль";
+"signInWithID" = "Номер аккаунта";
+"email" = "Email";
+"password" = "Пароль";
+"accountID" = "Номер аккаунта";
+"accountIDHint" = "От 6 до 20 цифр";
+"signIn" = "Войти";
+"save" = "Сохранить";
+"signInFailed" = "Не удалось войти. Проверь email и пароль.";
+"signInServerError" = "Сервер %1$@ ответил ошибкой %2$ld";
+/* A message from the server, %1$@ is a brand */
+"signInServerMessage" = "%1$@: %2$@";
+
+/* About window */
+"aboutNotice" = "Неофициальное приложение с открытым кодом. Не связано с производителями станций и не одобрено ими.";
+"aboutLink" = "Исходный код и помощь";
+
+/* Main menu, needed for the keyboard shortcuts */
+"closeWindow" = "Закрыть";
+"editMenu" = "Правка";
+"cut" = "Вырезать";
+"copy" = "Скопировать";
+"paste" = "Вставить";
+"selectAll" = "Выбрать все";
