@@ -107,8 +107,8 @@ func render(_ view: some View, appearance: NSAppearance.Name, to file: String) t
     window.contentView = host
     window.setContentSize(host.fittingSize)
     window.orderBack(nil)
-    // Charts draw a moment after they appear.
-    RunLoop.main.run(until: Date().addingTimeInterval(0.6))
+    // Charts draw a moment after they appear, and the glow of a new connection has to pass.
+    RunLoop.main.run(until: Date().addingTimeInterval(2))
 
     // Always 2x, whatever display the Mac has.
     let size = host.bounds.size
@@ -201,9 +201,13 @@ struct ReadmeBar: View {
     var body: some View {
         HStack(spacing: 18) {
             BarItem(state: withReading(.live))
-            Image(systemName: "wifi").font(.system(size: 14))
-            Image(systemName: "switch.2").font(.system(size: 13))
-            Text(now.formatted(Date.FormatStyle(locale: text.locale).weekday().month().day().hour().minute())).font(.system(size: 13))
+            // The rest of the menu bar steps back, so that it is clear what the app adds.
+            HStack(spacing: 18) {
+                Image(systemName: "wifi").font(.system(size: 14))
+                Image(systemName: "switch.2").font(.system(size: 13))
+                Text(now.formatted(Date.FormatStyle(locale: text.locale).weekday().month().day().hour().minute())).font(.system(size: 13))
+            }
+            .opacity(0.3)
         }
         .fixedSize()
         .padding(.horizontal, 16)
