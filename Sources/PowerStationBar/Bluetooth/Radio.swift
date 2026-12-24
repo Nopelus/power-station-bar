@@ -9,7 +9,8 @@ protocol Radio: AnyObject {
 
     /// Turns Bluetooth on for the app. The first time, macOS asks the person for permission.
     func start()
-    func startScan()
+    /// Reports advertisements that pass the filter, and forgets everyone else at once.
+    func startScan(for isWanted: @escaping (Advertisement) -> Bool)
     func stopScan()
     /// Connects and turns on notifications for the best of `channels`.
     func connect(to peripheralID: String, channels: [Channel])

@@ -110,9 +110,11 @@ public struct HistoryChart: View {
         return points.flatMap { point in
             if let previous, point.time.timeIntervalSince(previous) > gap { run += 1 }
             previous = point.time
-            let values: [(Line, Double)] =
-                metric == .charge ? [(.charge, point.battery)] : [(.input, point.input), (.output, point.output)]
-            return values.map { Sample(line: $0, time: point.time, value: $1, run: run) }
+            let values: [(Line, Double?)] =
+                metric == .charge ? [(.charge, point.battery)] : [(.input, point.input.mean), (.output, point.output.mean)]
+            return values.compactMap { line, value in
+                value.map { Sample(line: line, time: point.time, value: $0, run: run) }
+            }
         }
     }
 
@@ -196,10 +198,10 @@ public struct HistoryChart: View {
         let energy = history.energy(since: start)
         return HStack(spacing: 14) {
             if metric == .charge {
-                item(.charge, (picked ?? points.last).map { text.percent($0.battery) } ?? text(.noValue))
+                item(.charge, (picked ?? points.last { $0.battery != nil })?.battery.map { text.percent($0) } ?? text(.noValue))
             } else {
-                item(.input, picked.map { text.watts($0.input) } ?? text.energy(energy.input))
-                item(.output, picked.map { text.watts($0.output) } ?? text.energy(energy.output))
+                item(.input, picked.map { power($0.input) } ?? text.energy(energy.input))
+                item(.output, picked.map { power($0.output) } ?? text.energy(energy.output))
             }
             Spacer(minLength: 0)
             if let picked { Text(text.time(picked.time)).foregroundStyle(.secondary) }
@@ -208,6 +210,8 @@ public struct HistoryChart: View {
         .monospacedDigit()
         .lineLimit(1)
     }
+
+    private func power(_ average: History.Average) -> String { average.mean.map { text.watts($0) } ?? text(.noValue) }
 
     private func item(_ line: Line, _ value: String) -> some View {
         HStack(spacing: 5) {

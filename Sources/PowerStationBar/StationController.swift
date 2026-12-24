@@ -11,6 +11,7 @@ extension Logger {
 @MainActor
 final class StationController {
     let machine: ConnectionMachine
+    /// Called when there is something new to show.
     var onChange: () -> Void = {}
     /// The latest states, for diagnostics.
     private(set) var log: [DiagnosticsReport.Entry] = []
@@ -22,7 +23,7 @@ final class StationController {
     private var timers: [ConnectionMachine.TimerKind: Task<Void, Never>] = [:]
 
     init(_ services: Services) {
-        machine = ConnectionMachine(drivers: services.brands.map(\.driver), rememberedID: services.settings.stationID)
+        machine = ConnectionMachine(drivers: services.brands.map(\.driver), remembered: services.settings.station)
         (radio, credentials, settings) = (services.radio, services.credentials, services.settings)
         radio.onEvent = { [weak self] in self?.send($0) }
     }
@@ -30,10 +31,10 @@ final class StationController {
     func start() { radio.start() }
 
     func send(_ event: ConnectionMachine.Event) {
-        let before = machine.state
+        let (state, overview) = (machine.state, machine.overview)
         machine.handle(event).forEach(perform)
-        if machine.state != before { record(machine.state) }
-        onChange()
+        if machine.state != state { record(machine.state) }
+        if machine.overview != overview { onChange() }
     }
 
     /// Saves an account ID and connects with it.
@@ -49,7 +50,7 @@ final class StationController {
 
     private func perform(_ effect: ConnectionMachine.Effect) {
         switch effect {
-        case .startScan: radio.startScan()
+        case .startScan: radio.startScan { [machine] in machine.recognizes($0) }
         case .stopScan: radio.stopScan()
         case .connect(let peripheralID, let channels):
             if let station = machine.current?.station {
@@ -61,7 +62,7 @@ final class StationController {
         case .schedule(let kind, let delay): schedule(kind, after: delay)
         case .cancel(let kind): timers.removeValue(forKey: kind)?.cancel()
         case .loadCredential(let driverID): loadCredential(driverID)
-        case .remember(let stationID): settings.stationID = stationID
+        case .remember(let station): settings.station = station
         }
     }
 

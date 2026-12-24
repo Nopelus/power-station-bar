@@ -58,14 +58,16 @@ private final class FakeSession: StationSession {
     private let clock = Clock()
     private let peripheralID = "peripheral"
     private let channels = [Channel(notify: "0003", write: "0002")]
+    private let openA = Candidate.ID(driverID: "open", stationID: "A")
+    private let closedA = Candidate.ID(driverID: "closed", stationID: "A")
 
-    private func makeMachine(remembered: String? = nil, pollInterval: TimeInterval? = nil) -> ConnectionMachine {
+    private func makeMachine(remembered: Candidate.ID? = nil, pollInterval: TimeInterval? = nil) -> ConnectionMachine {
         ConnectionMachine(
             drivers: [
                 FakeDriver(id: "closed", credential: .accountID, pollInterval: pollInterval),
                 FakeDriver(id: "open", credential: .none, pollInterval: pollInterval),
             ],
-            rememberedID: remembered, now: { [clock] in clock.now })
+            remembered: remembered, now: { [clock] in clock.now })
     }
 
     @discardableResult
@@ -75,7 +77,7 @@ private final class FakeSession: StationSession {
 
     /// A machine in the middle of the handshake with the open station A.
     private func connectingMachine(pollInterval: TimeInterval? = nil) -> ConnectionMachine {
-        let machine = makeMachine(remembered: "A", pollInterval: pollInterval)
+        let machine = makeMachine(remembered: openA, pollInterval: pollInterval)
         _ = machine.handle(.bluetooth(.on))
         find("open:A", machine)
         _ = machine.handle(.subscribed)
@@ -97,7 +99,7 @@ private final class FakeSession: StationSession {
         (.unsupported, .bluetoothUnsupported), (.on, .searching),
     ])
     func followsBluetooth(availability: BluetoothAvailability, state: ConnectionState) {
-        let machine = makeMachine()
+        let machine = makeMachine(remembered: openA)
         let effects = machine.handle(.bluetooth(availability))
         #expect(machine.state == state)
         #expect(effects.contains(.startScan) == (availability == .on))
@@ -113,12 +115,22 @@ private final class FakeSession: StationSession {
 
     // MARK: Choosing a station
 
-    @Test func connectsToTheOnlyStationWithAnAccount() {
+    /// Even a station with an account gets something from us at once: a token made from the account ID.
+    @Test(arguments: ["open", "closed"])
+    func asksBeforeTheFirstConnection(driverID: String) {
         let machine = makeMachine()
-        _ = machine.handle(.bluetooth(.on))
-        #expect(find("closed:A", machine) == [.schedule(.deadline, after: 3)])
+        #expect(machine.handle(.bluetooth(.on)).last == .startScan)
+        #expect(machine.state == .choosing)
+        #expect(!machine.canCancelChoosing)
+        #expect(find("\(driverID):A", machine) == [])
 
-        #expect(machine.handle(.timer(.deadline)).contains(.loadCredential(driverID: "closed")))
+        let id = Candidate.ID(driverID: driverID, stationID: "A")
+        #expect(machine.handle(.choose(id)).contains(.remember(id)))
+        #expect(machine.state == (driverID == "open" ? .connecting : .readingCredential))
+    }
+
+    @Test func connectsWithAnAccount() {
+        let machine = machineWaitingForCredential()
         #expect(machine.state == .readingCredential)
 
         let effects = machine.handle(.credentialLoaded(driverID: "closed", "1234567"))
@@ -126,24 +138,10 @@ private final class FakeSession: StationSession {
         #expect(machine.state == .connecting)
         #expect(machine.handle(.subscribed) == [.write(Data("1234567".utf8), acknowledged: true)])
 
-        #expect(machine.handle(.received(FakeSession.ready)).contains(.remember(stationID: "A")))
+        _ = machine.handle(.received(FakeSession.ready))
         _ = machine.handle(.received(FakeSession.reading))
         #expect(machine.state == .live)
         #expect(machine.updated == clock.now)
-    }
-
-    @Test func asksBeforeConnectingToAStationThatLetsAnyoneIn() {
-        let machine = makeMachine()
-        _ = machine.handle(.bluetooth(.on))
-        find("open:A", machine)
-        #expect(machine.handle(.timer(.deadline)) == [])
-        #expect(machine.state == .choosing)
-        #expect(!machine.canCancelChoosing)
-
-        let effects = machine.handle(.choose(stationID: "A"))
-        #expect(effects.contains(.remember(stationID: "A")))
-        #expect(effects.contains(.connect(peripheralID: peripheralID, channels: channels)))
-        #expect(machine.state == .connecting)
     }
 
     @Test func letsThePersonChooseAmongSeveral() {
@@ -152,33 +150,31 @@ private final class FakeSession: StationSession {
         find("closed:A", machine)
         #expect(find("closed:B", machine) == [])
         find("closed:B", machine)
-        _ = machine.handle(.timer(.deadline))
-        #expect(machine.state == .choosing)
-
-        // The list keeps growing while the person thinks.
         find("open:C", machine)
-        #expect(machine.candidates.map(\.id) == ["A", "B", "C"])
+        #expect(machine.candidates.map(\.station.id) == ["A", "B", "C"])
 
-        _ = machine.handle(.choose(stationID: "B"))
-        #expect(machine.current?.id == "B")
+        _ = machine.handle(.choose(Candidate.ID(driverID: "closed", stationID: "B")))
+        #expect(machine.current?.station.id == "B")
         #expect(machine.state == .readingCredential)
     }
 
     @Test func connectsToTheRememberedStationAtOnce() {
-        let machine = makeMachine(remembered: "A")
+        let machine = makeMachine(remembered: openA)
         _ = machine.handle(.bluetooth(.on))
         find("open:B", machine)
+        // The same ID, but from another brand.
+        find("closed:A", machine)
         #expect(machine.state == .searching)
         #expect(find("open:A", machine).contains(.stopScan))
         #expect(machine.state == .connecting)
     }
 
     @Test func neverReplacesTheRememberedStationByItself() {
-        let machine = makeMachine(remembered: "A")
+        let machine = makeMachine(remembered: openA)
         _ = machine.handle(.bluetooth(.on))
         #expect(find("closed:B", machine) == [])
         #expect(machine.state == .searching)
-        #expect(machine.candidates.map(\.id) == ["B"])
+        #expect(machine.candidates.map(\.station.id) == ["B"])
     }
 
     @Test func switchesToAnotherStation() {
@@ -192,9 +188,10 @@ private final class FakeSession: StationSession {
         find("open:A", machine)
         find("open:B", machine)
         #expect(machine.state == .choosing)
-        #expect(machine.handle(.choose(stationID: "B")).contains(.remember(stationID: "B")))
+        let openB = Candidate.ID(driverID: "open", stationID: "B")
+        #expect(machine.handle(.choose(openB)).contains(.remember(openB)))
         #expect(machine.reading == nil)
-        #expect(machine.current?.id == "B")
+        #expect(machine.current?.id == openB)
     }
 
     @Test func goesBackWhenChoosingIsCancelled() {
@@ -211,12 +208,65 @@ private final class FakeSession: StationSession {
         _ = machine.handle(.bluetooth(.on))
         #expect(find("headphones", machine) == [])
         #expect(machine.candidates.isEmpty)
+        #expect(!machine.recognizes(Advertisement(peripheralID: peripheralID, name: "headphones")))
+        #expect(machine.recognizes(Advertisement(peripheralID: peripheralID, name: "open:A")))
+    }
+
+    @Test func tellsWhenThereIsSomethingNewToShow() {
+        let machine = makeMachine()
+        _ = machine.handle(.bluetooth(.on))
+        let empty = machine.overview
+        find("headphones", machine)
+        #expect(machine.overview == empty)
+
+        find("open:A", machine)
+        let one = machine.overview
+        #expect(one != empty)
+        find("open:A", machine)
+        #expect(machine.overview == one)
+
+        let live = liveMachine()
+        let reading = live.overview
+        clock.now += 1
+        _ = live.handle(.received(FakeSession.reading))
+        #expect(live.overview != reading)
+    }
+
+    // MARK: Saving energy
+
+    @Test func scansInIntervalsWhenTheStationIsAway() {
+        let machine = makeMachine(remembered: openA)
+        #expect(machine.handle(.bluetooth(.on)).contains(.schedule(.scan, after: 60)))
+        find("open:B", machine)
+
+        #expect(machine.handle(.timer(.scan)) == [.stopScan, .schedule(.scan, after: 20)])
+        #expect(machine.handle(.timer(.scan)) == [.startScan, .schedule(.scan, after: 10)])
+        #expect(machine.handle(.timer(.scan)) == [.stopScan, .schedule(.scan, after: 20)])
+        #expect(machine.state == .searching)
+        #expect(machine.candidates.count == 1)
+
+        _ = machine.handle(.timer(.scan))
+        #expect(find("open:A", machine).contains(.cancel(.scan)))
+        #expect(machine.state == .connecting)
+    }
+
+    @Test func neverRestsWhileThePersonChooses() {
+        let machine = makeMachine()
+        #expect(machine.handle(.bluetooth(.on)).allSatisfy { if case .schedule = $0 { false } else { true } })
+    }
+
+    @Test func pausingStopsTheIntervals() {
+        let machine = makeMachine(remembered: openA)
+        _ = machine.handle(.bluetooth(.on))
+        _ = machine.handle(.timer(.scan))
+        #expect(machine.handle(.pause).contains(.cancel(.scan)))
+        #expect(machine.handle(.timer(.scan)) == [])
     }
 
     // MARK: Accounts
 
     private func machineWaitingForCredential() -> ConnectionMachine {
-        let machine = makeMachine(remembered: "A")
+        let machine = makeMachine(remembered: closedA)
         _ = machine.handle(.bluetooth(.on))
         find("closed:A", machine)
         return machine
@@ -257,6 +307,11 @@ private final class FakeSession: StationSession {
         #expect(effects.contains(.disconnect))
         // No retry: it would only fail again.
         #expect(!effects.contains { if case .schedule = $0 { true } else { false } })
+
+        _ = machine.handle(.chooseAnother)
+        find("closed:B", machine)
+        #expect(machine.state == .choosing)
+        #expect(machine.candidates.count == 1)
     }
 
     @Test func signingInElsewhereKeepsALiveConnection() {
@@ -280,8 +335,16 @@ private final class FakeSession: StationSession {
         }
         #expect(delays == [2, 4, 8, 16, 32, 60, 60])
 
+        // A station that lets us in and then says nothing is still failing.
         _ = machine.handle(.subscribed)
         _ = machine.handle(.received(FakeSession.ready))
+        #expect(machine.handle(.disconnected(.connectionLost)).contains(.schedule(.deadline, after: 60)))
+
+        _ = machine.handle(.timer(.deadline))
+        find("open:A", machine)
+        _ = machine.handle(.subscribed)
+        _ = machine.handle(.received(FakeSession.ready))
+        _ = machine.handle(.received(FakeSession.reading))
         #expect(machine.handle(.disconnected(.connectionLost)).contains(.schedule(.deadline, after: 2)))
     }
 

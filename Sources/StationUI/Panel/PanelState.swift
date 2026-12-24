@@ -31,7 +31,7 @@ public struct PanelState: Sendable {
 public enum PanelAction: Equatable, Sendable {
     case signIn(driverID: String)
     case signInAnotherWay(driverID: String)
-    case choose(stationID: String)
+    case choose(Candidate.ID)
     case chooseAnother
     case cancelChoosing
     case pause
@@ -49,7 +49,7 @@ extension PanelState {
     public static let lowBattery = 20.0
 
     public var isLive: Bool { connection == .live }
-    public var isCharging: Bool { isLive && (reading?.activity == .charging || (reading?.input ?? 0).rounded() > 0) }
+    public var isCharging: Bool { isLive && reading?.activity == .charging }
     public var isLow: Bool { isLive && !isCharging && (reading?.battery ?? 100) <= Self.lowBattery }
 
     /// Old readings stay on screen while the app reconnects, but not while the person picks another station.
@@ -62,6 +62,7 @@ extension PanelState {
         case .bluetoothDenied: text(.statusBluetoothDenied)
         case .bluetoothUnsupported: text(.statusBluetoothUnsupported)
         case .searching: text(.statusSearching)
+        case .choosing where candidates.isEmpty: text(.statusSearching)
         case .choosing: text(.statusChoosing)
         case .readingCredential: text(.statusChecking)
         case .credentialUnavailable: text(.statusNoAccess)

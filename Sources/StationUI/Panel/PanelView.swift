@@ -23,7 +23,7 @@ public struct PanelView: View {
                 HistoryChart(history: state.history, now: state.now)
             }
             if state.connection == .choosing {
-                StationPicker(candidates: state.candidates) { perform(.choose(stationID: $0)) }
+                StationPicker(candidates: state.candidates) { perform(.choose($0)) }
             }
             if let notice = state.notice(text) {
                 NoticeView(notice: notice, perform: perform)

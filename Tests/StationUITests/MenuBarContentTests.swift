@@ -1,3 +1,4 @@
+import StationKit
 import StationUI
 import Testing
 
@@ -41,10 +42,15 @@ import Testing
         #expect(content.summary == "Starting…")
     }
 
-    @Test(arguments: [(20.0, 0.0, true), (21, 0, false), (10, 100, false)])
-    func warnsOnlyWhenLowAndNotCharging(battery: Double, input: Double, isLow: Bool) {
-        let state = liveState(battery: battery, input: input, activity: input > 0 ? .charging : .discharging)
-        #expect(MenuBarContent(state, text: .english).isLow == isLow)
+    @Test(arguments: [
+        (20.0, 0.0, Reading.Activity.discharging, true), (21, 0, .discharging, false), (10, 100, .charging, false),
+        // A little sun does not help when the outlets take ten times more.
+        (5, 50, .discharging, true),
+    ])
+    func warnsOnlyWhenLowAndNotCharging(battery: Double, input: Double, activity: Reading.Activity, isLow: Bool) {
+        let content = MenuBarContent(liveState(battery: battery, input: input, output: 500, activity: activity), text: .english)
+        #expect(content.isLow == isLow)
+        #expect(content.isCharging == (activity == .charging))
     }
 
     @Test func speaksInFull() {

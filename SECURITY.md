@@ -21,6 +21,10 @@ Fixes go into the latest release only.
 
 Weaknesses in a station's firmware or in a brand's cloud belong to its maker. If Power Station Bar makes one worse, we want to know.
 
+## What the app sends to a station
+
+To connect, the app sends an EcoFlow station a token derived from your account ID and the station's serial number. A stranger's station would receive it too. That is why the app asks before the first connection to any station, even when only one is in range.
+
 ## What the app stores
 
 - The EcoFlow account ID, in your Mac's Keychain

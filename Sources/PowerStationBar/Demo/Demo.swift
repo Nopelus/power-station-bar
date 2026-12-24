@@ -55,7 +55,7 @@ private final class DemoRadio: Radio {
     var onEvent: (ConnectionMachine.Event) -> Void = { _ in }
 
     func start() { report(.bluetooth(.on)) }
-    func startScan() { report(.discovered(Advertisement(peripheralID: "demo"))) }
+    func startScan(for isWanted: @escaping (Advertisement) -> Bool) { report(.discovered(Advertisement(peripheralID: "demo"))) }
     func stopScan() {}
     func connect(to peripheralID: String, channels: [Channel]) { report(.subscribed) }
     func disconnect() {}

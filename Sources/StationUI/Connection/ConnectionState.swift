@@ -8,8 +8,9 @@ public enum ConnectionState: Equatable, Sendable {
     case bluetoothOff
     case bluetoothDenied
     case bluetoothUnsupported
+    /// Looking for the station the person picked before.
     case searching
-    /// The person has to pick a station, or to confirm the only one.
+    /// Looking for stations until the person picks one, or confirms the only one.
     case choosing
     /// Reading the account ID. macOS may show a prompt that waits for the person.
     case readingCredential
@@ -43,12 +44,20 @@ public enum BluetoothAvailability: Sendable {
 
 /// A station in range.
 public struct Candidate: Equatable, Sendable, Identifiable {
+    /// Names a station among all brands, because two of them could use the same ID.
+    public struct ID: Hashable, Sendable {
+        public let driverID: String
+        public let stationID: String
+
+        public init(driverID: String, stationID: String) { (self.driverID, self.stationID) = (driverID, stationID) }
+    }
+
     /// The Bluetooth device behind the station, as in `Advertisement.peripheralID`.
     public let peripheralID: String
     public let station: Station
     public let brand: String
 
-    public var id: String { station.id }
+    public var id: ID { ID(driverID: station.driverID, stationID: station.id) }
 
     public init(peripheralID: String, station: Station, brand: String) {
         (self.peripheralID, self.station, self.brand) = (peripheralID, station, brand)

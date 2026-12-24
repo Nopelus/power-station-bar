@@ -31,11 +31,12 @@ struct Keychain: CredentialStore {
 
     func save(_ credential: String, for driverID: String) async throws {
         try await run {
-            // A new item belongs to this version of the app. An updated one would keep asking for permission.
-            SecItemDelete(item(driverID) as CFDictionary)
-            var attributes = item(driverID)
-            attributes[kSecValueData as String] = Data(credential.utf8)
-            let status = SecItemAdd(attributes as CFDictionary, nil)
+            // Never deleted first: if saving fails, the old ID is still there.
+            let value = [kSecValueData as String: Data(credential.utf8)]
+            var status = SecItemUpdate(item(driverID) as CFDictionary, value as CFDictionary)
+            if status == errSecItemNotFound {
+                status = SecItemAdd(item(driverID).merging(value) { $1 } as CFDictionary, nil)
+            }
             guard status == errSecSuccess else { throw KeychainError(status: status) }
         }
     }

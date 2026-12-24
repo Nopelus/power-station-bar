@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// The stations in range. Also asks about a single one that would let anybody in.
+/// The stations in range. Asks even about a single one, because it could be a neighbor's.
 struct StationPicker: View {
     let candidates: [Candidate]
-    let choose: (String) -> Void
+    let choose: (Candidate.ID) -> Void
     @Environment(\.localization) private var text
 
     var body: some View {
@@ -41,6 +41,6 @@ struct StationPicker: View {
     /// Two stations of one model differ by the end of their serial numbers, which is also on their labels.
     private func detail(_ candidate: Candidate) -> String {
         let twins = candidates.count { $0.station.model == candidate.station.model }
-        return twins > 1 ? "\(candidate.brand) …\(candidate.id.suffix(4))" : candidate.brand
+        return twins > 1 ? "\(candidate.brand) …\(candidate.station.id.suffix(4))" : candidate.brand
     }
 }

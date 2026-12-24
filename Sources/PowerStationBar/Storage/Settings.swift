@@ -9,9 +9,13 @@ final class Settings {
     init(defaults: UserDefaults) { self.defaults = defaults }
 
     /// The station the person uses.
-    var stationID: String? {
-        get { defaults.string(forKey: "stationID") }
-        set { defaults.set(newValue, forKey: "stationID") }
+    var station: Candidate.ID? {
+        get {
+            guard let saved = defaults.dictionary(forKey: "station") as? [String: String],
+                  let driverID = saved["driver"], let stationID = saved["id"] else { return nil }
+            return Candidate.ID(driverID: driverID, stationID: stationID)
+        }
+        set { defaults.set(newValue.map { ["driver": $0.driverID, "id": $0.stationID] }, forKey: "station") }
     }
 
     var menuBarStyle: MenuBarStyle {

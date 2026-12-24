@@ -63,7 +63,7 @@ extension Model {
         telemetry: midSize()
     )
 
-    /// Also the C1000X. The 12 V output has a status byte and then one byte of watts.
+    /// Probably the C1000X too, if it advertises this name. The 12 V output has a status byte and then one byte of watts.
     static let c1000 = Model(
         name: "C1000",
         recognition: .init(names: ["Anker SOLIX C1000"]),

@@ -28,10 +28,10 @@
 "noticeOthersNearby" = "Your station isn’t in range, but there is another one nearby.";
 "noticeConfirming" = "Press the button on the station to let this Mac in.";
 "noticeReadingCredential" = "Reading your account ID from the Keychain. If macOS asks for permission, choose Always Allow.";
-"noticeCredentialUnavailable" = "The Keychain didn’t give access to your account ID. Try again and choose Always Allow, or sign in again.";
+"noticeCredentialUnavailable" = "The Keychain didn’t give access to your account ID. Try again and choose Always Allow.";
 "noticeSignIn" = "Sign in once so the station knows you’re the owner. After that it all works over Bluetooth, without the internet.";
 /* %@ is a brand */
-"noticeWrongAccount" = "This station belongs to another %@ account. Sign in to the one you use in the app on your phone.";
+"noticeWrongAccount" = "This station belongs to another %@ account. Sign in to the one you use in the app on your phone, or choose another station if this one isn’t yours.";
 "noticeBluetoothOff" = "Turn on Bluetooth on your Mac and the station will connect by itself.";
 "noticeBluetoothDenied" = "Allow Bluetooth access in System Settings.";
 "noticeBluetoothUnsupported" = "This Mac has no Bluetooth, so it can’t reach the station.";

@@ -8,7 +8,7 @@
 "statusPaused" = "Отключено до %@";
 "statusNeedsSignIn" = "Нужен вход";
 "statusWrongAccount" = "Другой аккаунт";
-"statusNoAccess" = "Нет доступа к ключам";
+"statusNoAccess" = "Нет доступа к номеру";
 "statusBluetoothOff" = "Bluetooth выключен";
 "statusBluetoothDenied" = "Нет доступа к Bluetooth";
 "statusBluetoothUnsupported" = "Нет Bluetooth";
@@ -27,11 +27,11 @@
 "noticeSearching" = "Обычно это занимает несколько секунд.";
 "noticeOthersNearby" = "Твоей станции рядом нет, но есть другая.";
 "noticeConfirming" = "Нажми кнопку на станции, чтобы разрешить подключение.";
-"noticeReadingCredential" = "Читаю номер аккаунта из «Связки ключей». Если macOS спросит разрешение, выбери «Всегда разрешать».";
-"noticeCredentialUnavailable" = "«Связка ключей» не дала доступ к номеру аккаунта. Попробуй ещё раз и выбери «Всегда разрешать» или войди заново.";
+"noticeReadingCredential" = "Читаю номер аккаунта из «Связки ключей». Если macOS спросит разрешение, выбери «Разрешать всегда».";
+"noticeCredentialUnavailable" = "«Связка ключей» не дала доступ к номеру аккаунта. Попробуй ещё раз и выбери «Разрешать всегда».";
 "noticeSignIn" = "Войди один раз, чтобы станция узнала владельца. Дальше всё работает по Bluetooth без интернета.";
 /* %@ is a brand */
-"noticeWrongAccount" = "Станция привязана к другому аккаунту %@. Войди в тот, что используешь в приложении на телефоне.";
+"noticeWrongAccount" = "Станция привязана к другому аккаунту %@. Войди в тот, что используешь в приложении на телефоне, или выбери другую станцию, если эта не твоя.";
 "noticeBluetoothOff" = "Включи Bluetooth на Маке, и станция подключится сама.";
 "noticeBluetoothDenied" = "Разреши доступ к Bluetooth в Системных настройках.";
 "noticeBluetoothUnsupported" = "На этом Маке нет Bluetooth, поэтому связаться со станцией не получится.";

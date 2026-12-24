@@ -4,7 +4,8 @@ import SwiftUI
 struct Notice: Equatable {
     var message: String
     var isWaiting = false
-    var button: Button?
+    /// The first one is the most likely choice.
+    var buttons: [Button] = []
 
     struct Button: Equatable {
         let title: String
@@ -21,7 +22,7 @@ extension PanelState {
             // The usual station is not here, but some other one is.
             return Notice(
                 message: text(.noticeOthersNearby),
-                button: .init(title: text(.chooseAnotherButton), action: .chooseAnother))
+                buttons: [chooseAnotherButton(text)])
         case .starting, .searching, .connecting:
             return showsReading ? nil : Notice(message: text(.noticeSearching), isWaiting: true)
         case .confirming:
@@ -30,29 +31,34 @@ extension PanelState {
             return Notice(message: text(.noticeReadingCredential), isWaiting: true)
         case .credentialUnavailable:
             return Notice(
-                message: text(.noticeCredentialUnavailable), button: .init(title: text(.tryAgain), action: .resume))
+                message: text(.noticeCredentialUnavailable), buttons: [.init(title: text(.tryAgain), action: .resume)])
         case .needsCredential:
-            return Notice(message: text(.noticeSignIn), button: signInButton(text))
+            return Notice(message: text(.noticeSignIn), buttons: signInButtons(text))
         case .wrongAccount:
-            return Notice(message: text(.noticeWrongAccount, brand ?? ""), button: signInButton(text))
+            return Notice(
+                message: text(.noticeWrongAccount, brand ?? ""), buttons: signInButtons(text) + [chooseAnotherButton(text)])
         case .bluetoothOff:
             return Notice(message: text(.noticeBluetoothOff))
         case .bluetoothDenied:
             return Notice(
                 message: text(.noticeBluetoothDenied),
-                button: .init(title: text(.openSettings), action: .openBluetoothSettings))
+                buttons: [.init(title: text(.openSettings), action: .openBluetoothSettings)])
         case .bluetoothUnsupported:
             return Notice(message: text(.noticeBluetoothUnsupported))
         case .retrying(.incompatible):
             return Notice(
-                message: text(.noticeIncompatible), button: .init(title: text(.reportResults), action: .reportResults))
+                message: text(.noticeIncompatible), buttons: [.init(title: text(.reportResults), action: .reportResults)])
         case .retrying:
             return Notice(message: text(.noticeRetrying, brand ?? ""))
         }
     }
 
-    private func signInButton(_ text: Localization) -> Notice.Button? {
-        station.map { .init(title: text(.signInButton), action: .signIn(driverID: $0.driverID)) }
+    private func signInButtons(_ text: Localization) -> [Notice.Button] {
+        station.map { [.init(title: text(.signInButton), action: .signIn(driverID: $0.driverID))] } ?? []
+    }
+
+    private func chooseAnotherButton(_ text: Localization) -> Notice.Button {
+        .init(title: text(.chooseAnotherButton), action: .chooseAnother)
     }
 }
 
@@ -70,11 +76,17 @@ struct NoticeView: View {
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            if let button = notice.button {
-                Button(button.title) { perform(button.action) }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
+            if let main = notice.buttons.first {
+                VStack(alignment: .leading, spacing: 8) {
+                    button(main).buttonStyle(.borderedProminent)
+                    ForEach(notice.buttons.dropFirst(), id: \.title, content: button)
+                }
+                .controlSize(.large)
             }
         }
+    }
+
+    private func button(_ button: Notice.Button) -> some View {
+        Button(button.title) { perform(button.action) }
     }
 }

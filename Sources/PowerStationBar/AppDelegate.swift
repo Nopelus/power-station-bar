@@ -13,6 +13,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let logger = Logger(category: "app")
     private var statusItem: StatusItemController?
     private var signIns: [String: any BrandSignIn] = [:]
+    /// Asking the system takes a while, so only when the answer may have changed.
+    private var launchesAtLogin = false
 
     init(services: Services) {
         self.services = services
@@ -30,14 +32,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.mainMenu = makeMainMenu(text)
         let statusItem = StatusItemController { [weak self] in self?.perform($0) }
         self.statusItem = statusItem
-        statusItem.onOpen = { [weak self] in self?.refresh() }
+        statusItem.onOpen = { [weak self] in self?.checkLaunchAtLogin() }
         controller.onChange = { [weak self] in self?.refresh() }
 
         let workspace = NSWorkspace.shared.notificationCenter
         workspace.addObserver(self, selector: #selector(willSleep), name: NSWorkspace.willSleepNotification, object: nil)
         workspace.addObserver(self, selector: #selector(didWake), name: NSWorkspace.didWakeNotification, object: nil)
 
-        let isFirstLaunch = services.settings.stationID == nil
+        let isFirstLaunch = services.settings.station == nil
         controller.start()
         refresh()
         // Nothing else would tell a new person where the app went.
@@ -73,8 +75,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         state.history = services.history.history
         state.accountBrands = services.brands.map(\.driver).filter { signIns[$0.id] != nil }.map { .init(id: $0.id, name: $0.brand) }
         state.menuBarStyle = services.settings.menuBarStyle
-        state.launchesAtLogin = SMAppService.mainApp.status == .enabled
+        state.launchesAtLogin = launchesAtLogin
         statusItem?.show(state)
+    }
+
+    private func checkLaunchAtLogin() {
+        launchesAtLogin = SMAppService.mainApp.status == .enabled
+        refresh()
     }
 
     // MARK: Actions
@@ -87,7 +94,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         case .signInAnotherWay(let driverID):
             statusItem?.close()
             signIns[driverID]?.showWindow()
-        case .choose(let stationID): controller.send(.choose(stationID: stationID))
+        case .choose(let station): controller.send(.choose(station))
         case .chooseAnother: controller.send(.chooseAnother)
         case .cancelChoosing: controller.send(.cancelChoosing)
         case .pause: controller.send(.pause)
@@ -119,7 +126,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             logger.error("launch at login: \(error.localizedDescription, privacy: .public)")
             showError(text(.launchAtLoginFailed), error)
         }
-        refresh()
+        checkLaunchAtLogin()
     }
 
     private func copyDiagnostics() {

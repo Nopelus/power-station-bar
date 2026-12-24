@@ -2,11 +2,14 @@ import AppKit
 import SwiftUI
 
 @MainActor
-final class EcoFlowSignIn: BrandSignIn {
+final class EcoFlowSignIn: NSObject, BrandSignIn, NSWindowDelegate {
     private let handler: SignInHandler
     private var window: NSWindow?
 
     init(handler: @escaping SignInHandler) { self.handler = handler }
+
+    /// What the person typed goes away together with the window.
+    func windowWillClose(_ notification: Notification) { window = nil }
 
     func openInBrowser() {
         // Opened as a plain file, the page could land in an editor. So ask for the app that handles web links.
@@ -27,12 +30,12 @@ final class EcoFlowSignIn: BrandSignIn {
         let view = EcoFlowSignInView { [weak self, handler] accountID in
             try await handler(accountID)
             self?.window?.close()
-            self?.window = nil
         }
         let window = NSWindow(contentViewController: NSHostingController(rootView: view))
         window.title = EcoFlowSignInView.brand
         window.styleMask = [.titled, .closable]
         window.isReleasedWhenClosed = false
+        window.delegate = self
         window.layoutIfNeeded()
         window.center()
         return window

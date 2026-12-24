@@ -20,7 +20,7 @@ public final class ConnectionMachine {
         /// The person signed in.
         case credentialChanged(driverID: String, String)
 
-        case choose(stationID: String)
+        case choose(Candidate.ID)
         case chooseAnother
         case cancelChoosing
         case pause
@@ -41,22 +41,26 @@ public final class ConnectionMachine {
         case cancel(TimerKind)
         case loadCredential(driverID: String)
         /// Connect to this station without asking from now on.
-        case remember(stationID: String)
+        case remember(Candidate.ID)
     }
 
     public enum TimerKind: Hashable, Sendable {
-        /// The one deadline of the current state: end of search, handshake, silence, retry or pause.
+        /// The one deadline of the current state: handshake, silence, retry or pause.
         case deadline
+        /// Turns scanning off and on while the station is away.
+        case scan
         case poll
     }
 
     public struct Timing: Sendable {
-        /// How long to wait for more stations after the first one shows up.
-        public var settle: TimeInterval = 3
+        /// How long to look for the station without rest. After that it is probably away or off.
+        public var fullScan: TimeInterval = 60
+        public var scanBurst: TimeInterval = 10
+        public var scanRest: TimeInterval = 20
         public var handshake: TimeInterval = 25
         /// How long the person has to press the button on the station.
         public var confirmation: TimeInterval = 120
-        public var silence: TimeInterval = 90
+        public var silence = History.longestSilence
         public var firstRetry: TimeInterval = 2
         public var longestRetry: TimeInterval = 60
         public var pause: TimeInterval = 600
@@ -72,11 +76,21 @@ public final class ConnectionMachine {
     public private(set) var reading: Reading?
     public private(set) var updated: Date?
 
+    /// Everything there is to show. Most events change nothing here, such as another advertisement of a known station.
+    public struct Overview: Equatable {
+        let state: ConnectionState
+        let candidates: [Candidate]
+        let current: Candidate?
+        let updated: Date?
+    }
+
+    public var overview: Overview { Overview(state: state, candidates: candidates, current: current, updated: updated) }
+
     private let drivers: [any StationDriver]
     private let timing: Timing
     private let now: () -> Date
 
-    private var rememberedID: String?
+    private var remembered: Candidate.ID?
     private var credentials: [String: String] = [:]
     private var bluetooth = BluetoothAvailability.unknown
     private var isAsleep = false
@@ -89,17 +103,20 @@ public final class ConnectionMachine {
     private var retryDelay: TimeInterval
     private var effects: [Effect] = []
 
-    /// `rememberedID` is the station the person used last time.
+    /// `remembered` is the station the person used last time.
     public init(
-        drivers: [any StationDriver], rememberedID: String? = nil, timing: Timing = Timing(),
+        drivers: [any StationDriver], remembered: Candidate.ID? = nil, timing: Timing = Timing(),
         now: @escaping () -> Date = Date.init
     ) {
-        (self.drivers, self.rememberedID, self.timing, self.now) = (drivers, rememberedID, timing, now)
+        (self.drivers, self.remembered, self.timing, self.now) = (drivers, remembered, timing, now)
         retryDelay = timing.firstRetry
     }
 
     /// True when there is a station to go back to instead of picking a new one.
-    public var canCancelChoosing: Bool { isChoosing && rememberedID != nil }
+    public var canCancelChoosing: Bool { isChoosing && remembered != nil }
+
+    /// Whether an advertisement comes from a station. Everything else in range is of no interest.
+    public func recognizes(_ advertisement: Advertisement) -> Bool { identify(advertisement) != nil }
 
     public func handle(_ event: Event) -> [Effect] {
         effects = []
@@ -126,6 +143,8 @@ public final class ConnectionMachine {
         case .timer(.poll):
             run { try $0.poll() }
             if session != nil { schedulePoll() }
+        case .timer(.scan):
+            switchScanning()
 
         case .credentialLoaded(let driverID, let credential):
             guard state == .readingCredential, current?.station.driverID == driverID else { return }
@@ -140,9 +159,10 @@ public final class ConnectionMachine {
             // A live connection to another brand has no use for this account.
             if state != .live || current?.station.driverID == driverID { searchAgain() }
 
-        case .choose(let stationID):
-            guard let candidate = candidates.first(where: { $0.id == stationID }) else { return }
-            remember(candidate)
+        case .choose(let id):
+            guard let candidate = candidates.first(where: { $0.id == id }) else { return }
+            remembered = id
+            effects.append(.remember(id))
             select(candidate)
         case .chooseAnother:
             isChoosing = true
@@ -183,9 +203,26 @@ public final class ConnectionMachine {
         case .denied: state = .bluetoothDenied
         case .off: state = .bluetoothOff
         case .on:
-            state = isChoosing ? .choosing : .searching
-            isScanning = true
-            effects.append(.startScan)
+            // The first connection always takes the person's consent. The station could be a neighbor's,
+            // and connecting to it already sends something derived from the account.
+            if isChoosing || remembered == nil {
+                state = .choosing
+            } else {
+                state = .searching
+                schedule(.scan, after: timing.fullScan)
+            }
+            startScan()
+        }
+    }
+
+    private func switchScanning() {
+        guard state == .searching else { return }
+        if isScanning {
+            stopScan()
+            schedule(.scan, after: timing.scanRest)
+        } else {
+            startScan()
+            schedule(.scan, after: timing.scanBurst)
         }
     }
 
@@ -196,12 +233,7 @@ public final class ConnectionMachine {
         } else {
             candidates.append(candidate)
         }
-        guard state == .searching else { return }
-        if candidate.id == rememberedID {
-            select(candidate)
-        } else if rememberedID == nil, candidates == [candidate] {
-            schedule(.deadline, after: timing.settle)
-        }
+        if state == .searching, candidate.id == remembered { select(candidate) }
     }
 
     private func identify(_ advertisement: Advertisement) -> Candidate? {
@@ -213,19 +245,9 @@ public final class ConnectionMachine {
         return nil
     }
 
-    /// A station that needs no account would accept anyone, and it could be a neighbor's. So it is never opened unasked.
-    private func decide() {
-        if candidates.count == 1, driver(of: candidates[0]).credential != .none {
-            select(candidates[0])
-        } else {
-            isChoosing = true
-            state = .choosing
-        }
-    }
-
     private func select(_ candidate: Candidate) {
         stopScan()
-        cancel(.deadline)
+        cancel(.scan)
         isChoosing = false
         if candidate.id != current?.id { (reading, updated) = (nil, nil) }
         current = candidate
@@ -244,12 +266,6 @@ public final class ConnectionMachine {
             preconditionFailure("A driver returned a station with the ID of another driver")
         }
         return driver
-    }
-
-    private func remember(_ candidate: Candidate) {
-        guard candidate.id != rememberedID else { return }
-        rememberedID = candidate.id
-        effects.append(.remember(stationID: candidate.id))
     }
 
     // MARK: Connection
@@ -293,15 +309,15 @@ public final class ConnectionMachine {
             schedule(.deadline, after: timing.confirmation)
         case .ready:
             isReady = true
-            hasReconnected = false
             if state == .confirming { state = .connecting }
-            retryDelay = timing.firstRetry
-            if let current { remember(current) }
             schedule(.deadline, after: timing.silence)
             schedulePoll()
         case .reading(let reading):
             (self.reading, updated) = (reading, now())
             state = .live
+            // Only now it is certain that the connection works.
+            retryDelay = timing.firstRetry
+            hasReconnected = false
             schedule(.deadline, after: timing.silence)
         }
     }
@@ -331,7 +347,6 @@ public final class ConnectionMachine {
 
     private func deadlinePassed() {
         switch state {
-        case .searching: decide()
         case .confirming: retry(.noResponse)
         case .connecting where !isReady: retry(.noResponse)
         case .connecting, .live: retry(.noNewData)
@@ -353,6 +368,7 @@ public final class ConnectionMachine {
     private func drop() {
         cancel(.deadline)
         cancel(.poll)
+        cancel(.scan)
         stopScan()
         if isLinked { effects.append(.disconnect) }
         session = nil
@@ -360,6 +376,11 @@ public final class ConnectionMachine {
     }
 
     // MARK: Effects
+
+    private func startScan() {
+        isScanning = true
+        effects.append(.startScan)
+    }
 
     private func stopScan() {
         guard isScanning else { return }

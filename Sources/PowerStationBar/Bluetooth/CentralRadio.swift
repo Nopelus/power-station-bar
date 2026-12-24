@@ -18,15 +18,19 @@ final class CentralRadio: NSObject, Radio {
 
     private let log = Logger(category: "bluetooth")
     private var central: CBCentralManager?
-    /// CoreBluetooth does not keep the peripherals it finds alive.
+    private var isWanted: (Advertisement) -> Bool = { _ in false }
+    /// The stations of the current scan. CoreBluetooth does not keep the peripherals it finds alive.
     private var found: [String: CBPeripheral] = [:]
     private var link: Link?
+    private var tracker = LinkTracker()
+    private var fallback: Task<Void, Never>?
 
     func start() {
         central = CBCentralManager(delegate: self, queue: .main)
     }
 
-    func startScan() {
+    func startScan(for isWanted: @escaping (Advertisement) -> Bool) {
+        self.isWanted = isWanted
         found = [:]
         central?.scanForPeripherals(withServices: nil)
     }
@@ -36,15 +40,37 @@ final class CentralRadio: NSObject, Radio {
     }
 
     func connect(to peripheralID: String, channels: [Channel]) {
-        guard let peripheral = found[peripheralID] else { return }
+        guard let peripheral = found[peripheralID] else {
+            // Bluetooth was off for a moment, and everything found before is void.
+            Task { onEvent(.disconnected(.couldNotConnect)) }
+            return
+        }
         link = Link(peripheral: peripheral, channels: channels)
+        if tracker.open(peripheralID) { open(peripheral) } else { openLater(peripheral) }
+    }
+
+    private func open(_ peripheral: CBPeripheral) {
+        fallback?.cancel()
         peripheral.delegate = self
         central?.connect(peripheral)
+    }
+
+    /// The end of the previous link opens the new one. The system may never report it, for example
+    /// when that link was closed before it was up.
+    private func openLater(_ peripheral: CBPeripheral) {
+        fallback?.cancel()
+        fallback = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(3))
+            guard !Task.isCancelled, let self else { return }
+            if tracker.stopWaiting(for: peripheral.identifier.uuidString) { open(peripheral) }
+        }
     }
 
     func disconnect() {
         guard let peripheral = link?.peripheral else { return }
         link = nil
+        tracker.close()
+        fallback?.cancel()
         peripheral.delegate = nil
         if let central, central.state == .poweredOn { central.cancelPeripheralConnection(peripheral) }
     }
@@ -52,6 +78,18 @@ final class CentralRadio: NSObject, Radio {
     func write(_ data: Data, acknowledged: Bool) {
         guard let link, let output = link.output else { return }
         link.peripheral.writeValue(data, for: output, type: acknowledged ? .withResponse : .withoutResponse)
+    }
+
+    /// The system reports that a link is over. Which one, the tracker knows.
+    private func ended(_ peripheral: CBPeripheral, _ failure: ConnectionFailure, _ error: (any Error)?) {
+        switch tracker.ended(peripheral.identifier.uuidString) {
+        case .current:
+            link = nil
+            peripheral.delegate = nil
+            fail(failure, error)
+        case .previous(let canOpen):
+            if canOpen { open(peripheral) }
+        }
     }
 
     private func fail(_ failure: ConnectionFailure, _ error: (any Error)?) {
@@ -71,6 +109,11 @@ extension CentralRadio: @preconcurrency CBCentralManagerDelegate {
         case .unsupported: .unsupported
         default: .unknown
         }
+        if availability != .on {
+            // Every peripheral and link is void now, and none of them will report its end.
+            (found, link, tracker) = ([:], nil, LinkTracker())
+            fallback?.cancel()
+        }
         onEvent(.bluetooth(availability))
     }
 
@@ -79,13 +122,14 @@ extension CentralRadio: @preconcurrency CBCentralManagerDelegate {
         rssi: NSNumber
     ) {
         let peripheralID = peripheral.identifier.uuidString
-        found[peripheralID] = peripheral
         let services = data[CBAdvertisementDataServiceUUIDsKey] as? [CBUUID] ?? []
         let advertisement = Advertisement(
             peripheralID: peripheralID,
             name: data[CBAdvertisementDataLocalNameKey] as? String ?? peripheral.name,
             manufacturerData: data[CBAdvertisementDataManufacturerDataKey] as? Data,
             serviceUUIDs: services.map(\.uuidString))
+        guard isWanted(advertisement) else { return }
+        found[peripheralID] = peripheral
         onEvent(.discovered(advertisement))
     }
 
@@ -94,11 +138,11 @@ extension CentralRadio: @preconcurrency CBCentralManagerDelegate {
     }
 
     func centralManager(_ central: CBCentralManager, didFailToConnect peripheral: CBPeripheral, error: (any Error)?) {
-        if peripheral == link?.peripheral { fail(.couldNotConnect, error) }
+        ended(peripheral, .couldNotConnect, error)
     }
 
     func centralManager(_ central: CBCentralManager, didDisconnectPeripheral peripheral: CBPeripheral, error: (any Error)?) {
-        if peripheral == link?.peripheral { fail(.connectionLost, error) }
+        ended(peripheral, .connectionLost, error)
     }
 }
 

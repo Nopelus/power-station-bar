@@ -13,13 +13,13 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/menubar.png" alt="The station's charge in the menu bar">
+  <img src="docs/images/menubar.png" width="429" alt="The station's charge in the menu bar">
 </p>
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/panel-dark.png">
-    <img src="docs/images/panel-light.png" alt="The panel with charge, input and output">
+    <img src="docs/images/panel-light.png" width="320" alt="The panel with charge, input and output">
   </picture>
 </p>
 
@@ -45,9 +45,9 @@
 | EcoFlow | DELTA Pro, DELTA Pro 3, DELTA Pro Ultra, DELTA Pro Ultra X | Untested |
 | EcoFlow | RIVER 2, RIVER 2 Max, RIVER 2 Pro | Untested |
 | EcoFlow | RIVER 3, RIVER 3 UPS, RIVER 3 Plus, RIVER 3 Plus Wireless | Untested |
-| Anker SOLIX | C300 and C300X, C300 DC, C800 and C800X, C1000 and C1000X, C1000 Gen 2, F3800 | Untested |
+| Anker SOLIX | C300 and C300X, C300 DC, C800 and C800X, C1000, C1000 Gen 2, F3800 and F3800 Plus | Untested |
 
-Do you own an untested one? [Tell us how it works](docs/reporting-a-model.md). It takes about ten minutes and no code.
+Do you own an untested one? [Tell us how it works](docs/reporting-a-model.md). It takes about ten minutes and no code. The panel shows a note with a link while an untested model is connected.
 
 ## Install
 
@@ -55,7 +55,7 @@ You need macOS 14 or later and a Mac with Bluetooth, Apple silicon or Intel.
 
 1. Download `PowerStationBar-<version>.zip` from the [latest release](https://github.com/Nopelus/power-station-bar/releases/latest) and open it.
 2. Move **Power Station Bar** to the Applications folder.
-3. Open it. macOS says that it can't check the app, because the app is not notarised by Apple. Close the message without moving the app to the Trash.
+3. Open it. macOS says that it can't check the app, because the app is not notarised by Apple. Click **Done**, not **Move to Trash**.
 4. Open **System Settings › Privacy & Security**, scroll down to **Security** and click **Open Anyway**. The button is there for about an hour after you tried to open the app.
 5. Confirm, and enter your Mac password.
 
@@ -67,14 +67,14 @@ The rest of your Mac's protection stays on, and there is no need to turn anythin
 
 1. Allow Bluetooth when macOS asks.
 2. Close the brand's app on your phone. A station accepts one Bluetooth connection at a time.
-3. If the app asks which station to use, choose yours.
+3. Choose your station in the panel. The app asks even when it finds only one, because it could be a neighbour's. It remembers your choice and connects by itself from then on.
 4. **Anker SOLIX:** no account is needed. Some stations ask you to press a button on them the first time you connect.
-5. **EcoFlow:** the station only talks to its owner, so the app needs the numeric ID of your EcoFlow account, once. There are three ways:
-   - **In the browser.** The app opens a short guide. You sign in on EcoFlow's own site, with Apple or any other way, and a bookmark from the guide passes the ID back to the app.
-   - **By hand**, if you know the ID.
-   - **With email and password.** They are sent to EcoFlow only and are not stored.
+5. **EcoFlow:** the station only talks to its owner, so the app needs the numeric ID of your EcoFlow account, once. There are three ways to give it:
+   - **In the browser, with an Apple account.** Click **Sign In in Browser** in the panel. A short guide opens: drag its button to the bookmarks bar, sign in with Apple, and click the bookmark on the EcoFlow site. Let the browser open Power Station Bar, then click **Connect**.
+   - **With email and password.** Open the **⋯** menu in the panel and choose **Sign In to EcoFlow Another Way…**. The password goes to EcoFlow only and is not stored.
+   - **By hand**, if you know the ID. It is in the same window, under **Account ID**.
 
-After that, everything happens between your Mac and the station. To start the app with your Mac, turn on **Open at Login** in its menu.
+After that, everything happens between your Mac and the station. To start the app with your Mac, turn on **Open at Login** in the **⋯** menu.
 
 ## Privacy
 
@@ -89,15 +89,15 @@ After that, everything happens between your Mac and the station. To start the ap
 
 **The phone app can't connect.** That's the same limit from the other side. Choose **Pause for 10 Minutes** and the station is free for your phone.
 
-**It says the station belongs to another account.** Sign in with the EcoFlow account the station is linked to in the EcoFlow app.
+**It says the station belongs to another account.** Sign in with the EcoFlow account the station is linked to in the EcoFlow app. If it is someone else's station, click **Choose Another Station**.
 
-**macOS asks for access to the Keychain after an update.** The Keychain remembers which app saved an item by its signature. Without a paid Apple certificate, every version has a new signature, so to macOS the update looks like a different app. Check that the message names Power Station Bar, enter your Mac password and choose **Always Allow**. **Allow** works too, but macOS will ask again next time. If you choose **Deny**, the app can't read the ID, and you can sign in again.
+**macOS asks for access to the Keychain after an update.** The Keychain remembers which app saved an item by its signature. Without a paid Apple certificate, every version has a new signature, so to macOS the update looks like a different app. Check that the message names Power Station Bar, enter your Mac password and choose **Always Allow**. **Allow** works too, but macOS will ask again next time. If you choose **Deny**, the app can't read the ID until you click **Try Again** and allow it.
 
 **A number looks wrong.** On an untested model, please send a [model report](docs/reporting-a-model.md). Otherwise, open a [bug report](https://github.com/Nopelus/power-station-bar/issues/new?template=bug.yml).
 
 **Is there a version for Windows or Linux?** No, the app is for macOS only.
 
-**Can it turn outlets on and off?** No. It only reads, by design. To connect, it sends what the handshake needs: proof of the owner's account to an EcoFlow station, and the time and time zone of your Mac to an Anker one.
+**Can it turn outlets on and off?** No. It only reads, by design. It sends only what is needed to connect and to ask for readings: proof of the owner's account to an EcoFlow station; an app ID and your Mac's time and time zone to an Anker one.
 
 **Will you add my station?** Other brands are welcome, see [Adding a station](docs/adding-a-station.md). For EcoFlow, see the next section.
 
