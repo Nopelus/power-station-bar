@@ -34,12 +34,15 @@ public struct Channel: Sendable, Equatable {
 }
 
 public struct Advertisement: Sendable {
+    /// Identifies the sender on this Mac only. For stations that broadcast nothing unique of their own.
+    public let peripheralID: String
     public let name: String?
     /// Includes the two-byte company identifier, as CoreBluetooth reports it.
     public let manufacturerData: Data?
     public let serviceUUIDs: [String]
 
-    public init(name: String? = nil, manufacturerData: Data? = nil, serviceUUIDs: [String] = []) {
+    public init(peripheralID: String, name: String? = nil, manufacturerData: Data? = nil, serviceUUIDs: [String] = []) {
+        self.peripheralID = peripheralID
         (self.name, self.manufacturerData, self.serviceUUIDs) = (name, manufacturerData, serviceUUIDs)
     }
 }
@@ -83,6 +86,8 @@ extension StationSession {
 public enum SessionEvent: Equatable, Sendable {
     /// Write these bytes to the station.
     case send(Data)
+    /// The station waits for its owner to press a button on it. The handshake deadline should be extended.
+    case confirmationNeeded
     /// The handshake is over and the station accepted us.
     case ready
     /// The full merged state, not a difference.

@@ -20,12 +20,12 @@ public struct Reading: Equatable, Sendable {
 
 /// A group of connectors, as people see them on the station.
 public enum Port: String, CaseIterable, Sendable {
-    case acIn, solarIn, carIn, dcIn
+    case acIn, solarIn, carIn, dcIn, usbIn
     case acOut, usbOut, dcOut
 
     public var isInput: Bool {
         switch self {
-        case .acIn, .solarIn, .carIn, .dcIn: true
+        case .acIn, .solarIn, .carIn, .dcIn, .usbIn: true
         case .acOut, .usbOut, .dcOut: false
         }
     }
