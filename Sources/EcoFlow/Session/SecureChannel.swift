@@ -21,6 +21,7 @@ enum Encryption: UInt8 {
 protocol SecureChannel {
     /// Whether the station has to answer the status request before we may sign in.
     var answersStatusFirst: Bool { get }
+    var acknowledgesWrites: Bool { get }
 
     mutating func open() -> [ChannelEvent]
     mutating func receive(_ data: Bytes, at now: ContinuousClock.Instant) throws -> [ChannelEvent]
@@ -42,6 +43,7 @@ struct DirectChannel: SecureChannel {
     private static let headerLength = 5
 
     let answersStatusFirst = false
+    let acknowledgesWrites = false
     private let cipher: BlockCipher?
     private var buffer = FrameBuffer()
 
@@ -95,6 +97,7 @@ struct SessionKeyChannel: SecureChannel {
     }
 
     let answersStatusFirst = true
+    let acknowledgesWrites = true
     private let keyPair: Secp160r1.KeyPair
     private var stage = Stage.exchangingPublicKeys
     private var buffer = FrameBuffer()

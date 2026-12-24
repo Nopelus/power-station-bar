@@ -42,7 +42,7 @@ struct DriverTests {
 
     @Test func recognisesAStation() throws {
         let station = try #require(driver.identify(advertisement()))
-        #expect(station == Station(driverID: "ecoflow", id: testSerial, model: "DELTA 3", support: .verified))
+        #expect(station == Station(driverID: "ecoflow", id: testSerial, model: "DELTA 3", support: .verified, connectionHint: "7"))
         #expect(driver.identify(advertisement(flags: nil)) == station)
         #expect(driver.identify(advertisement(serial: "R601TEST00000001"))?.support == .untested)
     }
@@ -59,19 +59,20 @@ struct DriverTests {
         for length in 0..<19 { #expect(driver.identify(Advertisement(peripheralID: "test", manufacturerData: whole.prefix(length))) == nil) }
     }
 
-    @Test func identifierKeepsTheEncryption() throws {
-        for (encryption, id) in [(Encryption.none, "\(testSerial)-0"), (.serialKey, "\(testSerial)-1"), (.sessionKey, testSerial)] {
+    @Test func stationCarriesTheEncryption() throws {
+        for encryption in [Encryption.none, .serialKey, .sessionKey] {
             let station = try #require(driver.identify(advertisement(flags: encryption.rawValue << 3)))
-            #expect(station.id == id)
-            #expect(StationIdentity(id: id) == StationIdentity(serial: testSerial, encryption: encryption))
+            #expect(station.id == testSerial)
+            #expect(StationIdentity(station: station) == StationIdentity(serial: testSerial, encryption: encryption))
             let session = driver.makeSession(for: station, credential: testAccount)
+            #expect(session.acknowledgesWrites == (encryption == .sessionKey))
             #expect(try session.start().sent.count == (encryption == .sessionKey ? 1 : 2))
         }
     }
 
-    @Test(arguments: ["", "-", "P231TEST-", "P231TEST-9", "P231TEST-x", "P231 TEST", "HD31TEST", "HD31TEST-1"])
-    func unusableIdentifierFailsAtStart(id: String) {
-        let station = Station(driverID: "ecoflow", id: id, model: "DELTA 3", support: .verified)
+    @Test(arguments: [("", "7"), ("HD31TEST", "7"), (testSerial, nil), (testSerial, "9"), (testSerial, "x")])
+    func unusableStationFailsAtStart(id: String, hint: String?) {
+        let station = Station(driverID: "ecoflow", id: id, model: "DELTA 3", support: .verified, connectionHint: hint)
         #expect(throws: SessionError.self) { try driver.makeSession(for: station, credential: testAccount).start() }
     }
 

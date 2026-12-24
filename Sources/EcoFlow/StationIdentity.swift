@@ -1,14 +1,10 @@
 import Foundation
 import StationKit
 
-/// What an advertisement tells about a station, and what its identifier has to keep for the next connection.
+/// What an advertisement tells about a station.
 struct StationIdentity: Equatable {
     let serial: String
     let encryption: Encryption
-
-    init(serial: String, encryption: Encryption) {
-        (self.serial, self.encryption) = (serial, encryption)
-    }
 }
 
 // MARK: - Advertisement
@@ -44,25 +40,14 @@ extension StationIdentity {
     }
 }
 
-// MARK: - Identifier
+// MARK: - Station
 
 extension StationIdentity {
-    private static let separator: Character = "-"
+    /// The encryption travels as the hint: only the advertisement tells it.
+    var connectionHint: String { String(encryption.rawValue) }
 
-    /// The serial number, followed by the encryption when it is not the usual one: the app gives back
-    /// only this string when it connects, and the encryption is not known from anything else.
-    var id: String {
-        encryption == .sessionKey ? serial : "\(serial)\(Self.separator)\(encryption.rawValue)"
-    }
-
-    init?(id: String) {
-        let parts = id.split(separator: Self.separator, maxSplits: 1, omittingEmptySubsequences: false)
-        guard let serial = Self.validSerial(Bytes(parts[0].utf8)) else { return nil }
-        guard parts.count > 1 else {
-            self.init(serial: serial, encryption: .sessionKey)
-            return
-        }
-        guard let encryption = UInt8(parts[1]).flatMap(Encryption.init) else { return nil }
-        self.init(serial: serial, encryption: encryption)
+    init?(station: Station) {
+        guard let encryption = station.connectionHint.flatMap(UInt8.init).flatMap(Encryption.init) else { return nil }
+        self.init(serial: station.id, encryption: encryption)
     }
 }

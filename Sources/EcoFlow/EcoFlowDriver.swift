@@ -17,11 +17,13 @@ public struct EcoFlowDriver: StationDriver {
         guard let identity = advertisement.manufacturerData.flatMap(StationIdentity.init(manufacturerData:)),
               let model = ModelCatalogue.model(serial: identity.serial)
         else { return nil }
-        return Station(driverID: id, id: identity.id, model: model.name, support: model.support)
+        return Station(
+            driverID: id, id: identity.serial, model: model.name, support: model.support,
+            connectionHint: identity.connectionHint)
     }
 
     public func makeSession(for station: Station, credential: String?) -> any StationSession {
-        guard let identity = StationIdentity(id: station.id),
+        guard let identity = StationIdentity(station: station),
               let model = ModelCatalogue.model(serial: identity.serial)
         else {
             return UnavailableSession(reason: "This station is not supported")

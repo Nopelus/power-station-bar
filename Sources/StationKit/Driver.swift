@@ -26,10 +26,9 @@ public enum Credential: Sendable, Equatable {
 public struct Channel: Sendable, Equatable {
     public let notify: String
     public let write: String
-    public let writeWithResponse: Bool
 
-    public init(notify: String, write: String, writeWithResponse: Bool = true) {
-        (self.notify, self.write, self.writeWithResponse) = (notify, write, writeWithResponse)
+    public init(notify: String, write: String) {
+        (self.notify, self.write) = (notify, write)
     }
 }
 
@@ -61,14 +60,19 @@ public struct Station: Hashable, Sendable {
     public let id: String
     public let model: String
     public let support: Support
+    /// Anything else from the advertisement that the driver needs to connect. Means nothing to the app.
+    public let connectionHint: String?
 
-    public init(driverID: String, id: String, model: String, support: Support) {
+    public init(driverID: String, id: String, model: String, support: Support, connectionHint: String? = nil) {
         (self.driverID, self.id, self.model, self.support) = (driverID, id, model, support)
+        self.connectionHint = connectionHint
     }
 }
 
 /// One connection to one station, from the first byte to the last.
 public protocol StationSession: AnyObject {
+    /// Whether the station confirms every write.
+    var acknowledgesWrites: Bool { get }
     /// Time between `poll()` calls, or nil when the station reports on its own.
     var pollInterval: TimeInterval? { get }
     /// Called once, when notifications are on.
@@ -79,6 +83,7 @@ public protocol StationSession: AnyObject {
 }
 
 extension StationSession {
+    public var acknowledgesWrites: Bool { true }
     public var pollInterval: TimeInterval? { nil }
     public func poll() throws -> [SessionEvent] { [] }
 }

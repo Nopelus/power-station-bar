@@ -22,6 +22,7 @@ final class EcoFlowSession: StationSession {
     private static let gracePeriod = Duration.seconds(10)
 
     let pollInterval: TimeInterval?
+    var acknowledgesWrites: Bool { channel.acknowledgesWrites }
 
     private let profile: ConnectionProfile
     private let signInToken: Bytes
