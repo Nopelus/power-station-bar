@@ -1,3 +1,5 @@
+// Ported to Swift from ha-ef-ble (https://github.com/rabits/ha-ef-ble), Apache License 2.0, and changed. See NOTICE.
+
 /// Gets telemetry out of the DELTA Pro, which stays silent until it is asked for each heartbeat.
 ///
 /// The station announces its battery kits, we ask it to wake up, it reports that it is awake, we confirm,

@@ -1,3 +1,5 @@
+// Ported to Swift from ha-ef-ble (https://github.com/rabits/ha-ef-ble), Apache License 2.0, and changed. See NOTICE.
+
 /// An AES key with the two padding styles the stations use.
 struct BlockCipher {
     let key: Bytes

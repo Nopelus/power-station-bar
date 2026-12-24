@@ -1,7 +1,7 @@
-// Constant table from ha-ef-ble (eflib/keydata.py), Apache License 2.0.
+// Ported to Swift from ha-ef-ble (https://github.com/rabits/ha-ef-ble), Apache License 2.0, and changed. See NOTICE.
 import Foundation
 
-/// 65,280 bytes. The station picks 16 of them for each session key.
+/// The table in eflib/keydata.py, 65,280 bytes. The station picks 16 of them for each session key.
 let keyTable = Bytes(Data(base64Encoded: base64, options: .ignoreUnknownCharacters) ?? Data())
 
 private let base64 = """

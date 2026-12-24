@@ -43,14 +43,15 @@ func reading(
 }
 
 extension Reading {
-    /// The original rounds to two decimals and we do not, so compare sums of a few values with some slack.
+    /// Whether this is what the original reports. It rounds to two decimals and we do not, so sums of a few
+    /// values need some slack. Where it reports no activity, we work one out, which has tests of its own.
     func matches(_ other: Reading) -> Bool {
         func close(_ a: Double?, _ b: Double?) -> Bool {
             guard let a, let b else { return a == nil && b == nil }
             return abs(a - b) < 0.05
         }
         return close(battery, other.battery) && close(input, other.input) && close(output, other.output)
-            && close(temperature, other.temperature) && activity == other.activity
+            && close(temperature, other.temperature) && (other.activity == nil || activity == other.activity)
             && minutesToFull == other.minutesToFull && minutesToEmpty == other.minutesToEmpty
             && Set(ports.keys) == Set(other.ports.keys) && ports.allSatisfy { close($0.value, other.ports[$0.key]) }
     }

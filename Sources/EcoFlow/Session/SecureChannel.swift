@@ -1,3 +1,4 @@
+// Ported to Swift from ha-ef-ble (https://github.com/rabits/ha-ef-ble), Apache License 2.0, and changed. See NOTICE.
 import StationKit
 
 /// How a station protects its packets. The advertisement tells which one it uses.

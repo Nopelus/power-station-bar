@@ -1,3 +1,5 @@
+// Ported to Swift from ha-ef-ble (https://github.com/rabits/ha-ef-ble), Apache License 2.0, and changed. See NOTICE.
+
 /// Rebuilds frames from Bluetooth notifications, which may split or join them.
 struct FrameBuffer {
     enum Scan<Frame> {

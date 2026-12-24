@@ -59,6 +59,7 @@ struct TelemetryMap<Field: Sendable>: Sendable {
         reading.minutesToEmpty = minutes(minutesToEmpty)
         reading.temperature = temperature.flatMap(value).flatMap { Self.plausibleTemperature.contains($0) ? $0 : nil }
         reading.activity = activity.flatMap { $0.activity(value) }
+            ?? Self.activity(input: reading.input, output: reading.output)
         for (port, fields) in ports {
             let known = fields.compactMap(watts)
             if !known.isEmpty { reading.ports[port] = known.reduce(0, +) }
@@ -69,6 +70,16 @@ struct TelemetryMap<Field: Sendable>: Sendable {
             reading.ports[port, default: 0] += power
         }
         return reading
+    }
+
+    /// Our own rule, not the original's: many models do not report their activity, but the difference between
+    /// the totals is what goes into the battery or comes out of it.
+    private static func activity(input: Double?, output: Double?) -> Reading.Activity? {
+        guard let input, let output else { return nil }
+        let surplus = input - output
+        // Small differences are measuring noise. Without the margin a station at rest would flicker.
+        guard abs(surplus) > 5 else { return .idle }
+        return surplus > 0 ? .charging : .discharging
     }
 }
 

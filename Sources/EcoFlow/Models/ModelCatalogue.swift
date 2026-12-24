@@ -1,3 +1,5 @@
+// Ported to Swift from ha-ef-ble (https://github.com/rabits/ha-ef-ble), Apache License 2.0, and changed. See NOTICE.
+
 /// Every supported station. A new model of a known family is one more entry.
 ///
 /// Only models that ha-ef-ble supports belong here: its authors agreed with EcoFlow not to add new ones,

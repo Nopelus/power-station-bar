@@ -1,3 +1,5 @@
+// Ported to Swift from ha-ef-ble (https://github.com/rabits/ha-ef-ble), Apache License 2.0, and changed. See NOTICE.
+
 /// A command or a report, the unit all EcoFlow modules exchange. Starts with 0xAA.
 struct Packet: Equatable {
     /// The address of the phone app, which is what we act as.

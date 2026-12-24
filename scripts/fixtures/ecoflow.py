@@ -1,11 +1,11 @@
 """Writes Fixtures.swift for the EcoFlow driver tests with the code of ha-ef-ble.
 
-Usage: python scripts/fixtures/ecoflow.py <ha-ef-ble checkout> <output file>
+Usage: python scripts/fixtures/ecoflow.py <ha-ef-ble checkout> Tests/EcoFlowTests/Fixtures.swift
 
 Reports are filled with made-up values, encoded with the original's own message classes and decoded with its
 own device classes, so the expected readings do not depend on our understanding of the protocol. Transcripts
-come from the original Connection talking to a fake Bluetooth client. Needs Python 3.13 and the packages from
-the checkout's requirements. Output is the same on every run.
+come from the original Connection talking to a fake Bluetooth client. Needs Python 3.13 and the dependencies in
+the checkout's pyproject.toml. The output is the same on every run.
 """
 import asyncio
 import hashlib

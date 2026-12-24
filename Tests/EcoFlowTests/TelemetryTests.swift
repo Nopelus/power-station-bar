@@ -67,6 +67,55 @@ struct TelemetryTests {
         #expect(delta3Reading(integer(282, 3)).activity == nil)
     }
 
+    // MARK: Activity from the totals
+
+    /// Models whose reports say nothing about activity, or only that they charge.
+    private static let silentModels = [
+        "R331", "R335", "R701", "D361", "D365", "R351", "R354", "R601", "R603", "R611", "R613", "R621", "R623",
+        "P101", "Y711",
+    ]
+
+    /// A session of the model after a report with these totals.
+    private func activity(of prefix: String, input: Int, output: Int) throws -> Reading.Activity? {
+        let bytes: Bytes
+        switch prefix {
+        case "P101": bytes = report(payload: float(3, Float(input)) + float(4, Float(output)))
+        case "Y711": bytes = report(commandSet: 2, command: 1, payload: float(41, Float(input)) + float(42, Float(output)))
+        default:
+            let totals = UInt16(output).littleEndianBytes + UInt16(input).littleEndianBytes
+            bytes = report(commandSet: 0x20, command: 0x02, payload: Bytes(repeating: 0, count: 15) + totals)
+        }
+        let session = makeSession(serial: prefix + "TEST00000001", channel: DirectChannel(cipher: nil))
+        _ = try session.start()
+        let reading = try #require(try session.receive(Data(bytes)).readings.last)
+        #expect(reading.input == Double(input) && reading.output == Double(output))
+        return reading.activity
+    }
+
+    @Test(arguments: silentModels) func activityFollowsFromTheTotals(prefix: String) throws {
+        #expect(try activity(of: prefix, input: 0, output: 500) == .discharging)
+        #expect(try activity(of: prefix, input: 437, output: 318) == .charging)
+        #expect(try activity(of: prefix, input: 0, output: 0) == .idle)
+        #expect(try activity(of: prefix, input: 500, output: 505) == .idle)
+        #expect(try activity(of: prefix, input: 505, output: 500) == .idle)
+        #expect(try activity(of: prefix, input: 500, output: 506) == .discharging)
+        #expect(try activity(of: prefix, input: 506, output: 500) == .charging)
+    }
+
+    @Test func activityNeedsBothTotals() {
+        #expect(delta3Reading(float(4, 500)).activity == nil)
+        #expect(delta3Reading(float(3, 500)).activity == nil)
+        #expect(delta3Reading(float(3, 0), float(4, 500)).activity == .discharging)
+    }
+
+    @Test func reportedActivityWinsOverTheTotals() {
+        #expect(delta3Reading(integer(282, 2), float(3, 0), float(4, 500)).activity == .charging)
+        var ultra = ProtobufDecoder(map: .deltaProUltra)
+        let message = integer(2, 1) + float(41, 0) + float(42, 500)
+        _ = ultra.merge(Packet(report(commandSet: 2, command: 1, payload: message), unmasking: true)!)
+        #expect(ultra.reading(isSettled: true).activity == .charging)
+    }
+
     @Test func implausibleValuesAreDropped() {
         #expect(delta3Reading(float(262, .nan), float(3, .infinity)) == Reading())
         #expect(delta3Reading(float(262, 50), float(262, .nan)).battery == 50)

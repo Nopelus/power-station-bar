@@ -1,7 +1,7 @@
+// Ported to Swift from ha-ef-ble (https://github.com/rabits/ha-ef-ble), Apache License 2.0, and changed. See NOTICE.
 import StationKit
 
-/// EcoFlow power stations over Bluetooth. A port of the protocol from ha-ef-ble
-/// (https://github.com/rabits/ha-ef-ble), Apache License 2.0.
+/// EcoFlow power stations over Bluetooth.
 public struct EcoFlowDriver: StationDriver {
     public let id = "ecoflow"
     public let brand = "EcoFlow"

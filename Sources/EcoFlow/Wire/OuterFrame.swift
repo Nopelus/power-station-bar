@@ -1,3 +1,5 @@
+// Ported to Swift from ha-ef-ble (https://github.com/rabits/ha-ef-ble), Apache License 2.0, and changed. See NOTICE.
+
 /// The envelope of encryption type 7. Starts with 0x5A5A and ends with a checksum.
 struct OuterFrame {
     enum Kind: UInt8 {
