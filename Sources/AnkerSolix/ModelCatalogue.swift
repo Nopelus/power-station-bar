@@ -1,3 +1,4 @@
+// Ported to Swift from SolixBLE (https://github.com/flip-dots/SolixBLE), MIT License, and changed. See NOTICE.
 import StationKit
 
 /// Every supported model. Each address comes from the device classes of SolixBLE.

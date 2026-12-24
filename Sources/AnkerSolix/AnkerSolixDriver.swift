@@ -1,10 +1,8 @@
+// Ported to Swift from SolixBLE (https://github.com/flip-dots/SolixBLE), MIT License, and changed. See NOTICE.
 import Foundation
 import StationKit
 
 /// Anker SOLIX portable power stations.
-///
-/// The protocol comes from SolixBLE by Harvey Lelliott and contributors (MIT licence),
-/// https://github.com/flip-dots/SolixBLE
 public struct AnkerSolixDriver: StationDriver {
     public let id = "anker-solix"
     public let brand = "Anker SOLIX"

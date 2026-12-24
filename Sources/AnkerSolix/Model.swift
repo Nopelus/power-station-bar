@@ -1,3 +1,5 @@
+// Ported to Swift from SolixBLE (https://github.com/flip-dots/SolixBLE), MIT License, and changed. See NOTICE.
+
 /// A power station model: how to recognise it and how to read it.
 struct Model {
     /// Shown to people, and the key by which a saved station finds its model again.

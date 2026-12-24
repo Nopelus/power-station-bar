@@ -1,3 +1,5 @@
+// Ported to Swift from SolixBLE (https://github.com/flip-dots/SolixBLE), MIT License, and changed. See NOTICE.
+
 /// The content of a message: values by tag, and in replies a status byte in front of them.
 struct Parameters {
     /// Tags start here, so a lower first byte is a status.

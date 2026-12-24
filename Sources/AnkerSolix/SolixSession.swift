@@ -1,3 +1,4 @@
+// Ported to Swift from SolixBLE (https://github.com/flip-dots/SolixBLE), MIT License, and changed. See NOTICE.
 import Foundation
 import StationKit
 
@@ -12,7 +13,7 @@ final class SolixSession: StationSession {
 
     private var negotiation: Negotiation
     private var reader = Frame.Reader()
-    private var assembler = Frame.Assembler()
+    private(set) var assembler = Frame.Assembler()
     /// Everything the station has reported, because an update can hold only a part of it.
     private var telemetry = Parameters()
     private var isReady = false
@@ -40,26 +41,27 @@ final class SolixSession: StationSession {
         }
     }
 
+    /// Drops unknown messages before they reach the assembler, or a station could fill the memory
+    /// with fragments.
     private func handle(_ frame: Frame) throws -> [SessionEvent] {
-        guard let payload = assembler.payload(of: frame) else { return [] }
-        if isNegotiation(frame) {
-            return try negotiate(frame, payload: payload)
-        }
-        if Frame.Channel.session.contains(frame.channel), model.stream.messages.contains(frame.message) {
-            return try readTelemetry(frame, payload: payload)
-        }
-        return []
+        let isNegotiation = isNegotiation(frame)
+        guard isNegotiation || isTelemetry(frame), let payload = assembler.payload(of: frame) else { return [] }
+        return try isNegotiation ? negotiate(frame, payload: payload) : readTelemetry(frame, payload: payload)
+    }
+
+    private func isTelemetry(_ frame: Frame) -> Bool {
+        Frame.Channel.session.contains(frame.channel) && model.stream.messages.contains(frame.message)
     }
 
     /// Some models send the last handshake replies on the session channels.
     private func isNegotiation(_ frame: Frame) -> Bool {
+        guard negotiation.expects(frame.message) else { return false }
         let late = [Negotiation.Message.clock, Negotiation.Message.registration].map { $0 | Frame.reply }
         return frame.channel == Frame.Channel.negotiation
-            || !isReady && Frame.Channel.session.contains(frame.channel) && late.contains(frame.message)
+            || Frame.Channel.session.contains(frame.channel) && late.contains(frame.message)
     }
 
     private func negotiate(_ frame: Frame, payload: [UInt8]) throws -> [SessionEvent] {
-        guard !isReady else { return [] }
         openings.answered(negotiation.opening, by: stationID)
         let wasWaiting = negotiation.needsConfirmation
         var events: [SessionEvent] = []

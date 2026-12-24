@@ -50,6 +50,19 @@ import Testing
         #expect(try session.receive(second) == [.reading(fixture.expected)])
     }
 
+    /// A hostile station could otherwise begin a fragmented message of every kind and finish none.
+    @Test func keepsNoFragmentsOfUnknownMessages() throws {
+        let session = try #require(try fixture.makeSession() as? SolixSession)
+        for channel: UInt8 in [0x00, 0x01, 0x02, 0x0f, 0x11, 0xff] {
+            for message: UInt16 in 0...0x0fff {
+                let frame = Frame(channel: channel, message: message, isEncrypted: false, payload: [0x12, 0x00])
+                _ = try session.receive(frame.encoded.asFragment)
+            }
+        }
+        // The awaited reply, and four kinds of telemetry on two channels.
+        #expect(session.assembler.pending.count == 9)
+    }
+
     @Test func damagedEncryptionIsReported() throws {
         let session = try fixture.makeReadySession()
         let frame = Frame(channel: 0x0f, message: 0x405, isEncrypted: true, payload: [1, 2, 3])
@@ -76,10 +89,7 @@ import Testing
                         isEncrypted: .random(using: &random), payload: bytes
                     )
                     _ = try? session.receive(packet.encoded)
-                    var fragment = [UInt8](packet.encoded)
-                    fragment[7] |= 0x80
-                    fragment[fragment.count - 1] ^= 0x80
-                    _ = try? session.receive(Data(fragment))
+                    _ = try? session.receive(packet.encoded.asFragment)
                 }
             }
         }
@@ -98,6 +108,16 @@ import Testing
                 #expect(reading.battery.map { (0...100).contains($0) } ?? true)
             }
         }
+    }
+}
+
+extension Data {
+    /// The same packet with the fragment flag set and the checksum corrected.
+    fileprivate var asFragment: Data {
+        var bytes = [UInt8](self)
+        bytes[7] |= 0x80
+        bytes[bytes.count - 1] ^= 0x80
+        return Data(bytes)
     }
 }
 

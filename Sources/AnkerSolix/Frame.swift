@@ -1,3 +1,4 @@
+// Ported to Swift from SolixBLE (https://github.com/flip-dots/SolixBLE), MIT License, and changed. See NOTICE.
 import Foundation
 
 /// One packet: `ff09 | length (2) | 03 | sender | channel | flags and message (2) | payload | XOR`.
@@ -109,13 +110,15 @@ extension Frame {
 
     /// Joins payloads that a station split over several packets. The first byte of each fragment
     /// holds its number, from one, and the total.
+    ///
+    /// Give it only messages somebody waits for: it holds one unfinished payload for each kind.
     struct Assembler {
-        private struct Key: Hashable {
+        struct Key: Hashable {
             let channel: UInt8
             let message: UInt16
         }
 
-        private var pending: [Key: (total: UInt8, parts: [[UInt8]])] = [:]
+        private(set) var pending: [Key: (total: UInt8, parts: [[UInt8]])] = [:]
 
         /// Returns the payload when it is complete. A lost fragment discards the ones before it.
         mutating func payload(of frame: Frame) -> [UInt8]? {

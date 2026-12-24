@@ -1,3 +1,5 @@
+// Ported to Swift from SolixBLE (https://github.com/flip-dots/SolixBLE), MIT License, and changed. See NOTICE.
+
 /// How the first message travels. The choice also fixes the cipher of the whole connection.
 ///
 /// It belongs to the firmware, not to the model: an update can move a station from one to the other.

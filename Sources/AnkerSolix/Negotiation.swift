@@ -1,3 +1,4 @@
+// Ported to Swift from SolixBLE (https://github.com/flip-dots/SolixBLE), MIT License, and changed. See NOTICE.
 import StationKit
 
 /// The handshake: both sides state what they can do, agree on a key, and the station learns the time.
@@ -60,10 +61,13 @@ struct Negotiation {
         try request(Message.connect, [timestamp] + client)
     }
 
-    /// Handles a reply and returns the next request. Replies nobody waits for are ignored: a
-    /// repeated one must not restart the handshake.
+    /// Only the answer to the last request counts: a repeated one must not restart the handshake.
+    func expects(_ message: UInt16) -> Bool {
+        !isAuthorized && message == awaited | Frame.reply
+    }
+
+    /// Handles an expected reply and returns the next request.
     mutating func receive(_ frame: Frame, payload: [UInt8]) throws -> Frame? {
-        guard !isAuthorized, frame.message == awaited | Frame.reply else { return nil }
         let channel = session ?? handshake
         let plaintext = if frame.isEncrypted, let channel { try channel.open(payload) } else { payload }
         let reply = Parameters(plaintext)

@@ -1,3 +1,4 @@
+// Ported to Swift from SolixBLE (https://github.com/flip-dots/SolixBLE), MIT License, and changed. See NOTICE.
 import StationKit
 
 /// Where a model keeps each value. Adding a model means writing one of these, not code.
