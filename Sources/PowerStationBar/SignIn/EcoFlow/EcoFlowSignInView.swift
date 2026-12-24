@@ -90,7 +90,7 @@ struct EcoFlowSignInView: View {
             }
             .padding(12)
             Divider()
-            EcoFlowWebPage(region: region, status: $status) { id in submit { id } }
+            EcoFlowWebPage(region: region, crashMessage: text(.pageCrashed), status: $status) { id in submit { id } }
                 .id(attempt)
                 .overlay {
                     if let error = status.error {

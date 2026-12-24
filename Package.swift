@@ -21,5 +21,6 @@ let package = Package(
         .testTarget(name: "EcoFlowTests", dependencies: ["EcoFlow"]),
         .testTarget(name: "AnkerSolixTests", dependencies: ["AnkerSolix"]),
         .testTarget(name: "StationUITests", dependencies: ["StationUI"]),
+        .testTarget(name: "PowerStationBarTests", dependencies: ["PowerStationBar"]),
     ]
 )

@@ -44,5 +44,10 @@ extension Localization {
 
     public func time(_ date: Date) -> String { date.formatted(timeStyle) }
 
+    /// The time alone for today, otherwise with the day.
+    public func moment(_ date: Date, now: Date) -> String {
+        Calendar.current.isDate(date, inSameDayAs: now) ? time(date) : date.formatted(timeStyle.day().month(.abbreviated))
+    }
+
     public var timeStyle: Date.FormatStyle { Date.FormatStyle(locale: locale).hour().minute() }
 }

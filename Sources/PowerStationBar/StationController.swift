@@ -20,9 +20,13 @@ final class StationController {
     private let credentials: any CredentialStore
     private let settings: Settings
     private let logger = Logger(category: "connection")
+    /// Some stations report several times a second, and nobody can read that fast.
+    private let readingInterval: Duration
+    private var pendingChange: Task<Void, Never>?
     private var timers: [ConnectionMachine.TimerKind: Task<Void, Never>] = [:]
 
-    init(_ services: Services) {
+    init(_ services: Services, readingInterval: Duration = .seconds(2)) {
+        self.readingInterval = readingInterval
         machine = ConnectionMachine(drivers: services.brands.map(\.driver), remembered: services.settings.station)
         (radio, credentials, settings) = (services.radio, services.credentials, services.settings)
         radio.onEvent = { [weak self] in self?.send($0) }
@@ -34,7 +38,24 @@ final class StationController {
         let (state, overview) = (machine.state, machine.overview)
         machine.handle(event).forEach(perform)
         if machine.state != state { record(machine.state) }
-        if machine.overview != overview { onChange() }
+        if !machine.overview.isSame(exceptReading: overview) {
+            pendingChange?.cancel()
+            pendingChange = nil
+            onChange()
+        } else if machine.overview != overview {
+            showReadingSoon()
+        }
+    }
+
+    /// Shows the latest of the readings that arrive within the interval.
+    private func showReadingSoon() {
+        guard pendingChange == nil else { return }
+        pendingChange = Task { [weak self, readingInterval] in
+            try? await Task.sleep(for: readingInterval)
+            guard !Task.isCancelled, let self else { return }
+            pendingChange = nil
+            onChange()
+        }
     }
 
     /// Saves an account ID and connects with it.

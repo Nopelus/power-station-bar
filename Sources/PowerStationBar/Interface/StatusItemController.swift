@@ -22,6 +22,9 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let popover = NSPopover()
     private let model = Model()
+    private var state = PanelState()
+    /// What the menu bar shows now.
+    private var content: MenuBarContent?
     /// Runs only while the icon moves.
     private var sweep: Task<Void, Never>?
 
@@ -38,32 +41,38 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
         button.font = .monospacedDigitSystemFont(ofSize: NSFont.menuBarFont(ofSize: 0).pointSize, weight: .regular)
         button.target = self
         button.action = #selector(toggle)
-        button.sendAction(on: .leftMouseDown)
+        button.sendAction(on: [.leftMouseDown, .rightMouseDown])
     }
 
     func show(_ state: PanelState) {
-        model.state = state
-        guard let button = item.button else { return }
+        self.state = state
+        // SwiftUI would draw the closed panel too, again and again for every reading.
+        if popover.isShown { model.state = state }
         let content = MenuBarContent(state, text: .current)
+        guard let button = item.button, content != self.content else { return updateIcon() }
+        let hasNewIcon = self.content.map { !content.hasSameIcon(as: $0) } ?? true
+        self.content = content
         // The space keeps the text off the icon.
         button.title = content.title.isEmpty ? "" : " \(content.title)"
         button.toolTip = content.summary
         button.setAccessibilityLabel(AppInfo.name)
         button.setAccessibilityValue(content.summary)
+        if hasNewIcon, sweep == nil { drawIcon() }
         updateIcon()
     }
 
     /// A connection takes seconds, so its icon always moves. A search can last for days while the station is away,
     /// so then the icon moves only as long as someone is looking at the panel.
     private var isSweeping: Bool {
-        model.state.isWaiting && (model.state.connection == .connecting || popover.isShown)
+        state.isWaiting && (state.connection == .connecting || popover.isShown)
             && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
     }
 
     private func updateIcon() {
         guard isSweeping else {
-            sweep?.cancel()
-            sweep = nil
+            guard let sweep else { return }
+            sweep.cancel()
+            self.sweep = nil
             return drawIcon()
         }
         guard sweep == nil else { return }
@@ -78,7 +87,7 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
     }
 
     private func drawIcon(sweep: Double? = nil) {
-        let content = MenuBarContent(model.state, text: .current)
+        guard let content else { return }
         item.button?.image = BatteryIcon.image(
             level: content.level, isCharging: content.isCharging, isLow: content.isLow, sweep: sweep)
         // The moving light would be lost on a dimmed icon.
@@ -89,6 +98,9 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
         guard let button = item.button, !popover.isShown else { return }
         onOpen()
         popover.animates = !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+        model.state = state
+        // The panel may need another size than last time.
+        popover.contentViewController?.view.layoutSubtreeIfNeeded()
         NSApp.activate()
         popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
         // Without this the keyboard would keep going to the app behind.

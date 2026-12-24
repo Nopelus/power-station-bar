@@ -28,6 +28,7 @@ struct PanelFooter: View {
                 ForEach(MenuBarStyle.allCases, id: \.self) { Text(text($0.phrase)) }
             }
             Toggle(text(.launchAtLogin), isOn: binding(state.launchesAtLogin) { .setLaunchAtLogin($0) })
+            Toggle(text(.warnAboutLowBattery), isOn: binding(state.warnsAboutLowBattery) { .setLowBatteryWarning($0) })
             Divider()
             Button(text(.chooseAnotherMenu)) { perform(.chooseAnother) }
             ForEach(state.accountBrands) { brand in

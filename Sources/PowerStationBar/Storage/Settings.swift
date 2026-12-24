@@ -18,6 +18,11 @@ final class Settings {
         set { defaults.set(newValue.map { ["driver": $0.driverID, "id": $0.stationID] }, forKey: "station") }
     }
 
+    var warnsAboutLowBattery: Bool {
+        get { defaults.bool(forKey: "warnsAboutLowBattery") }
+        set { defaults.set(newValue, forKey: "warnsAboutLowBattery") }
+    }
+
     var menuBarStyle: MenuBarStyle {
         get { defaults.string(forKey: "menuBarStyle").flatMap(MenuBarStyle.init) ?? .percentAndPower }
         set { defaults.set(newValue.rawValue, forKey: "menuBarStyle") }

@@ -11,13 +11,19 @@ extension Services {
         return Services(
             brands: [Brand(driver: DemoDriver())], radio: DemoRadio(), credentials: NoCredentials(),
             settings: Settings(defaults: defaults),
-            history: HistoryStore(folder: .temporaryDirectory.appending(path: "\(suite)-\(UUID().uuidString)")))
+            history: HistoryStore(folder: .temporaryDirectory.appending(path: "\(suite)-\(UUID().uuidString)")),
+            notifier: NoNotifications())
     }
 }
 
 private struct NoCredentials: CredentialStore {
     func load(for driverID: String) async throws -> String? { nil }
     func save(_ credential: String, for driverID: String) async throws {}
+}
+
+private struct NoNotifications: Notifier {
+    func requestPermission() async -> Bool { true }
+    func show(title: String, message: String) {}
 }
 
 private struct DemoDriver: StationDriver {

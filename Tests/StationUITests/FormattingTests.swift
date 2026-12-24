@@ -39,4 +39,11 @@ import Testing
         #expect(russian.time(date) == "17:05")
         #expect(english.time(date) == "5:05\u{202f}PM")
     }
+
+    @Test func oldTimesComeWithTheirDay() throws {
+        let date = try #require(Calendar.current.date(from: DateComponents(year: 2027, month: 1, day: 14, hour: 17, minute: 5)))
+        #expect(russian.moment(date, now: date + 3600) == "17:05")
+        #expect(russian.moment(date, now: date + 24 * 3600) == "14 янв., 17:05")
+        #expect(english.moment(date, now: date + 24 * 3600).hasPrefix("Jan 14"))
+    }
 }

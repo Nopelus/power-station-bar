@@ -37,6 +37,12 @@ public struct MenuBarContent: Equatable, Sendable {
         ].compactMap { $0 }.joined(separator: ", ")
     }
 
+    /// Power changes all the time, the icon hardly ever.
+    public func hasSameIcon(as other: Self) -> Bool {
+        level?.rounded() == other.level?.rounded() && isCharging == other.isCharging && isLow == other.isLow
+            && isDimmed == other.isDimmed
+    }
+
     private static func title(_ state: PanelState, text: Localization) -> String {
         guard state.menuBarStyle != .battery, let reading = state.reading else { return "" }
         var parts = reading.battery.map { [text.percent($0)] } ?? []

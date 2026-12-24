@@ -9,10 +9,13 @@ import StationUI
 final class HistoryStore {
     private(set) var history = History()
 
+    static let saveInterval: TimeInterval = 300
+
     private let folder: URL
     private let logger = Logger(category: "history")
     private var station: Candidate.ID?
     private var lastSample: Date?
+    private var lastSave: Date?
 
     init(folder: URL) { self.folder = folder }
 
@@ -20,12 +23,16 @@ final class HistoryStore {
     func add(_ reading: Reading?, of station: Candidate.ID, at time: Date?) {
         if station != self.station {
             save()
-            self.station = station
+            (self.station, lastSample, lastSave) = (station, nil, nil)
             history = History(contentsOf: file(station))
         }
         guard let reading, let time, time != lastSample else { return }
         lastSample = time
-        if history.add(reading, at: time) { save() }
+        history.add(reading, at: time)
+        // The whole file is written at once, so not for every minute. The app also saves before sleep and at the end.
+        if let lastSave, abs(time.timeIntervalSince(lastSave)) < Self.saveInterval { return }
+        lastSave = time
+        save()
     }
 
     func save() {

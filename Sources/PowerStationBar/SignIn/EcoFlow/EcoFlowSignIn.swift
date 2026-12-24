@@ -4,12 +4,17 @@ import SwiftUI
 @MainActor
 final class EcoFlowSignIn: NSObject, BrandSignIn, NSWindowDelegate {
     private let handler: SignInHandler
-    private var window: NSWindow?
+    private(set) var window: NSWindow?
+    /// Grows with every closed window, so that a slow answer to an old one is recognized.
+    private var closedWindows = 0
 
     init(handler: @escaping SignInHandler) { self.handler = handler }
 
     /// What the person typed goes away together with the window.
-    func windowWillClose(_ notification: Notification) { window = nil }
+    func windowWillClose(_ notification: Notification) {
+        window = nil
+        closedWindows += 1
+    }
 
     /// The web page needs a taller window, which grows downwards. On a small display it would leave the screen.
     func windowDidResize(_ notification: Notification) {
@@ -33,16 +38,23 @@ final class EcoFlowSignIn: NSObject, BrandSignIn, NSWindowDelegate {
         window.makeKeyAndOrderFront(nil)
     }
 
+    /// Whoever closes the window in the middle of a sign-in has changed their mind, so its answer no longer counts.
+    func makeHandler() -> SignInHandler {
+        let number = closedWindows
+        return { [weak self, handler] accountID in
+            guard let self, closedWindows == number else { return }
+            try await handler(accountID)
+            if closedWindows == number { window?.close() }
+        }
+    }
+
     private func makeWindow() -> NSWindow {
         let view = EcoFlowSignInView(
             openGuide: { [weak self] in
                 self?.window?.close()
                 self?.openGuide()
             },
-            onAccountID: { [weak self, handler] accountID in
-                try await handler(accountID)
-                self?.window?.close()
-            })
+            onAccountID: makeHandler())
         let window = NSWindow(contentViewController: NSHostingController(rootView: view))
         window.title = EcoFlowSignInView.brand
         window.styleMask = [.titled, .closable]

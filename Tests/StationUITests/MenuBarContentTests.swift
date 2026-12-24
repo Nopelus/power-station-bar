@@ -69,6 +69,13 @@ import Testing
         #expect(!state.isWaiting)
     }
 
+    @Test func drawsTheIconAgainOnlyWhenItLooksDifferent() {
+        let content = MenuBarContent(liveState(battery: 63.4), text: .english)
+        #expect(content.hasSameIcon(as: MenuBarContent(liveState(battery: 63.1, input: 900), text: .english)))
+        #expect(!content.hasSameIcon(as: MenuBarContent(liveState(battery: 62), text: .english)))
+        #expect(!content.hasSameIcon(as: MenuBarContent(liveState(activity: .discharging), text: .english)))
+    }
+
     @Test func speaksInFull() {
         var state = liveState()
         state.reading?.minutesToFull = 85

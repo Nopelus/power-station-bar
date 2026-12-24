@@ -44,6 +44,8 @@
 /* Readings */
 "charge" = "Заряд";
 "lowBattery" = "Низкий заряд";
+/* A notification, %@ is a model */
+"lowBatteryTitle" = "%@: низкий заряд";
 "timeToFull" = "До полного заряда %@";
 "timeLeft" = "Осталось %@";
 "dataFrom" = "Данные на %@";
@@ -90,6 +92,7 @@
 "showPercent" = "Батарею и проценты";
 "showPower" = "Батарею, проценты и мощность";
 "launchAtLogin" = "Запускать при входе в систему";
+"warnAboutLowBattery" = "Сообщать о низком заряде";
 "launchAtLoginFailed" = "Не удалось изменить запуск при входе";
 "copyDiagnostics" = "Скопировать диагностику";
 /* %@ is the name of the app */
@@ -124,6 +127,7 @@
 "regionHint" = "%@ предлагает регистрацию? Значит, аккаунт в другом регионе. Новый не создавай.";
 "regionEurope" = "Сменить на Европу";
 "regionAmerica" = "Сменить на Америку";
+"pageCrashed" = "Страница перестала работать.";
 "signInFailed" = "Не удалось войти. Проверь email и пароль.";
 "signInServerError" = "Сервер %1$@ ответил ошибкой %2$ld";
 /* A message from the server, %1$@ is a brand */

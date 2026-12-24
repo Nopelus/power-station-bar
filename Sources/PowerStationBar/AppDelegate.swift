@@ -15,6 +15,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var signIns: [String: any BrandSignIn] = [:]
     /// Asking the system takes a while, so only when the answer may have changed.
     private var launchesAtLogin = false
+    private var lowBattery = LowBatteryWatch()
+    private var watchedStation: Candidate.ID?
 
     init(services: Services) {
         self.services = services
@@ -55,7 +57,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return false
     }
 
-    @objc private func willSleep() { controller.send(.willSleep) }
+    @objc private func willSleep() {
+        controller.send(.willSleep)
+        services.history.save()
+    }
     @objc private func didWake() { controller.send(.didWake) }
 
     // MARK: State
@@ -77,7 +82,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         state.accountBrands = services.brands.map(\.driver).filter { signIns[$0.id] != nil }.map { .init(id: $0.id, name: $0.brand) }
         state.menuBarStyle = services.settings.menuBarStyle
         state.launchesAtLogin = launchesAtLogin
+        state.warnsAboutLowBattery = services.settings.warnsAboutLowBattery
         statusItem?.show(state)
+        warnAboutLowBattery(state)
+    }
+
+    private func warnAboutLowBattery(_ state: PanelState) {
+        let station = controller.machine.current?.id
+        if station != watchedStation { (watchedStation, lowBattery) = (station, LowBatteryWatch()) }
+        guard state.warnsAboutLowBattery, state.isLive, let reading = state.reading, lowBattery.add(reading),
+              let warning = state.lowBatteryWarning(text) else { return }
+        services.notifier.show(title: warning.title, message: warning.message)
     }
 
     private func checkLaunchAtLogin() {
@@ -103,6 +118,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             services.settings.menuBarStyle = style
             refresh()
         case .setLaunchAtLogin(let isOn): setLaunchAtLogin(isOn)
+        case .setLowBatteryWarning(let isOn): setLowBatteryWarning(isOn)
         case .reportResults: NSWorkspace.shared.open(AppInfo.reports)
         case .copyDiagnostics: copyDiagnostics()
         case .about: showAbout()
@@ -125,6 +141,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             showError(text(.launchAtLoginFailed), error)
         }
         checkLaunchAtLogin()
+    }
+
+    private func setLowBatteryWarning(_ isOn: Bool) {
+        guard isOn else {
+            services.settings.warnsAboutLowBattery = false
+            return refresh()
+        }
+        Task {
+            let isAllowed = await services.notifier.requestPermission()
+            services.settings.warnsAboutLowBattery = isAllowed
+            // A station that is low already is worth a warning right away.
+            lowBattery = LowBatteryWatch()
+            refresh()
+            // macOS asks only once. After a refusal the switch is in System Settings.
+            if !isAllowed { open("x-apple.systempreferences:com.apple.Notifications-Settings.extension") }
+        }
     }
 
     private func copyDiagnostics() {

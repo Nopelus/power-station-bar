@@ -31,8 +31,15 @@ struct WebPageStatus: Equatable {
 /// and all cookies are gone when the view closes.
 struct EcoFlowWebPage: NSViewRepresentable {
     let region: EcoFlowRegion
+    let crashMessage: String
     @Binding var status: WebPageStatus
     let onAccountID: (String) -> Void
+
+    /// A sign-in window has no business on other sites.
+    nonisolated static func isAllowed(_ url: URL) -> Bool {
+        let host = ".\(url.host() ?? "")"
+        return url.scheme == "https" && (host.hasSuffix(".ecoflow.com") || host.hasSuffix(".apple.com"))
+    }
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
@@ -65,7 +72,7 @@ struct EcoFlowWebPage: NSViewRepresentable {
         func watchCookies(of view: WKWebView) {
             let store = view.configuration.websiteDataStore.httpCookieStore
             watch = Task { [weak self] in
-                while !Task.isCancelled {
+                while !Task.isCancelled, self != nil {
                     let ids = await store.allCookies().lazy.compactMap {
                         AccountCookie.accountID(name: $0.name, domain: $0.domain, value: $0.value)
                     }
@@ -80,11 +87,9 @@ struct EcoFlowWebPage: NSViewRepresentable {
 
         func stopWatching() { watch?.cancel() }
 
-        /// A sign-in window has no business on other sites.
         func webView(_ view: WKWebView, decidePolicyFor action: WKNavigationAction) async -> WKNavigationActionPolicy {
             guard action.targetFrame?.isMainFrame == true, let url = action.request.url else { return .allow }
-            let host = ".\(url.host() ?? "")"
-            return url.scheme == "https" && (host.hasSuffix(".ecoflow.com") || host.hasSuffix(".apple.com")) ? .allow : .cancel
+            return EcoFlowWebPage.isAllowed(url) ? .allow : .cancel
         }
 
         func webView(_ view: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
@@ -98,6 +103,12 @@ struct EcoFlowWebPage: NSViewRepresentable {
         func webView(_ view: WKWebView, didFail navigation: WKNavigation!, withError error: any Error) { fail(error) }
         func webView(_ view: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: any Error) {
             fail(error)
+        }
+
+        /// Without this the window would stay empty.
+        func webViewWebContentProcessDidTerminate(_ view: WKWebView) {
+            page.status.isLoading = false
+            page.status.error = page.crashMessage
         }
 
         private func fail(_ error: any Error) {

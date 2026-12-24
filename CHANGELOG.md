@@ -14,6 +14,7 @@ The first version.
 - A chart of power or charge for the last hour or day
 - A quiet light in the menu bar icon while the app connects, and a short glow when the station answers
 - Open at login
+- A notification when the charge falls to 20% and to 10%, off until you turn it on
 - EcoFlow portable power stations. DELTA 3 is verified on a real station, the other models are untested
 - Anker SOLIX portable power stations, all untested
 - Sign-in to EcoFlow with Apple or with email and password: the app takes the account ID by itself. A guide for the browser and entering the ID by hand are there too

@@ -453,6 +453,16 @@ private final class FakeSession: StationSession {
         #expect(machine.handle(.didWake).last == .startScan)
     }
 
+    @Test func aPauseThatEndsDuringSleepWaitsForTheMacToWake() {
+        let machine = liveMachine()
+        _ = machine.handle(.pause)
+        _ = machine.handle(.willSleep)
+        clock.now += 600
+        #expect(!machine.handle(.timer(.deadline)).contains(.startScan))
+        #expect(machine.handle(.didWake).contains(.startScan))
+        #expect(machine.state == .searching)
+    }
+
     @Test func pauseCountsTheTimeAsleep() {
         let machine = liveMachine()
         _ = machine.handle(.pause)

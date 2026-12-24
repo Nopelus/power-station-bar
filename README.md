@@ -104,7 +104,7 @@ If EcoFlow offers to register, your account is in its other region. Don't create
 
 </details>
 
-After that, everything happens between your Mac and the station. To start the app with your Mac, turn on **Open at Login** in the **⋯** menu.
+After that, everything happens between your Mac and the station. To start the app with your Mac, turn on **Open at Login** in the **⋯** menu. **Notify About Low Battery** is there too: it warns you at 20% and at 10%.
 
 ## Privacy
 

@@ -23,6 +23,7 @@ public struct PanelState: Sendable {
     public var accountBrands: [AccountBrand] = []
     public var menuBarStyle = MenuBarStyle.percentAndPower
     public var launchesAtLogin = false
+    public var warnsAboutLowBattery = false
 
     public init() {}
 }
@@ -38,6 +39,7 @@ public enum PanelAction: Equatable, Sendable {
     case openBluetoothSettings
     case setMenuBarStyle(MenuBarStyle)
     case setLaunchAtLogin(Bool)
+    case setLowBatteryWarning(Bool)
     case reportResults
     case copyDiagnostics
     case about
@@ -89,9 +91,16 @@ extension PanelState {
         }
     }
 
+    /// The notification about a low charge. Nil without a station or its charge.
+    public func lowBatteryWarning(_ text: Localization) -> (title: String, message: String)? {
+        guard let station, let battery = reading?.battery else { return nil }
+        let message = [text.percent(battery), remaining(text, spelledOut: true)].compactMap { $0 }.joined(separator: ". ")
+        return (text(.lowBatteryTitle, station.model), message)
+    }
+
     /// Time to full or to empty, or the age of the reading when it is old.
     func remaining(_ text: Localization, spelledOut: Bool = false) -> String? {
-        guard isLive else { return updated.map { text(.dataFrom, text.time($0)) } }
+        guard isLive else { return updated.map { text(.dataFrom, text.moment($0, now: now)) } }
         switch reading?.activity {
         case .charging:
             return text.duration(minutes: reading?.minutesToFull, spelledOut: spelledOut).map { text(.timeToFull, $0) }

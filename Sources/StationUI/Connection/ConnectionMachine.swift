@@ -82,6 +82,11 @@ public final class ConnectionMachine {
         let candidates: [Candidate]
         let current: Candidate?
         let updated: Date?
+
+        /// True when at most the reading is new, which happens up to several times a second.
+        public func isSame(exceptReading other: Self) -> Bool {
+            state == other.state && candidates == other.candidates && current == other.current
+        }
     }
 
     public var overview: Overview { Overview(state: state, candidates: candidates, current: current, updated: updated) }
@@ -350,6 +355,8 @@ public final class ConnectionMachine {
         case .confirming: retry(.noResponse)
         case .connecting where !isReady: retry(.noResponse)
         case .connecting, .live: retry(.noNewData)
+        // A Mac wakes for moments while it sleeps. The end of the pause then waits for the person.
+        case .paused where isAsleep: break
         case .retrying, .paused: search()
         default: break
         }

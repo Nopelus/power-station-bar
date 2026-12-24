@@ -44,6 +44,8 @@
 /* Readings */
 "charge" = "Charge";
 "lowBattery" = "Low battery";
+/* A notification, %@ is a model */
+"lowBatteryTitle" = "%@: low battery";
 "timeToFull" = "%@ to full";
 "timeLeft" = "%@ left";
 "dataFrom" = "As of %@";
@@ -90,6 +92,7 @@
 "showPercent" = "Battery and Percentage";
 "showPower" = "Battery, Percentage, and Power";
 "launchAtLogin" = "Open at Login";
+"warnAboutLowBattery" = "Notify About Low Battery";
 "launchAtLoginFailed" = "Couldn’t change the login setting";
 "copyDiagnostics" = "Copy Diagnostics";
 /* %@ is the name of the app */
@@ -124,6 +127,7 @@
 "regionHint" = "%@ offers to register? Then your account is in the other region. Don’t create a new one.";
 "regionEurope" = "Switch to Europe";
 "regionAmerica" = "Switch to America";
+"pageCrashed" = "The page stopped working.";
 "signInFailed" = "Couldn’t sign in. Check the email and password.";
 "signInServerError" = "The %1$@ server replied with error %2$ld";
 /* A message from the server, %1$@ is a brand */

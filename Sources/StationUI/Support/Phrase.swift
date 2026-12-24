@@ -17,7 +17,7 @@ public enum Phrase: String, CaseIterable, Sendable {
     case chooseConfirm, chooseCount, chooseNone
 
     // Readings
-    case charge, lowBattery, timeToFull, timeLeft, dataFrom
+    case charge, lowBattery, lowBatteryTitle, timeToFull, timeLeft, dataFrom
     case powerIn, powerOut
     case portACIn, portSolarIn, portCarIn, portDCIn, portUSBIn, portACOut, portUSBOut, portDCOut
     case watts, wattHours, kilowattHours, percent, noValue
@@ -30,7 +30,7 @@ public enum Phrase: String, CaseIterable, Sendable {
     case signInMenu, openSettings
     case chooseAnotherButton, chooseAnotherMenu
     case showInMenuBar, showBattery, showPercent, showPower
-    case launchAtLogin, launchAtLoginFailed
+    case launchAtLogin, launchAtLoginFailed, warnAboutLowBattery
     case copyDiagnostics, about, quit
     case untestedModel, reportResults
 
@@ -41,7 +41,7 @@ public enum Phrase: String, CaseIterable, Sendable {
     case signInTitle, signInMessage, continueWithApple, signInOr
     case signInOtherWays, signInInBrowser, signInWithID
     case email, password, accountID, accountIDMessage, accountIDHint, signIn, save, back
-    case regionHint, regionEurope, regionAmerica
+    case regionHint, regionEurope, regionAmerica, pageCrashed
     case signInFailed, signInServerError, signInServerMessage
 
     // About and the Edit menu
