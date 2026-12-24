@@ -12,6 +12,7 @@ The first version.
 
 - Charge in the menu bar, and a panel with power in and out, over Bluetooth
 - A chart of power or charge for the last hour or day
+- A quiet light in the menu bar icon while the app connects, and a short glow when the station answers
 - Open at login
 - EcoFlow portable power stations. DELTA 3 is verified on a real station, the other models are untested
 - Anker SOLIX portable power stations, all untested

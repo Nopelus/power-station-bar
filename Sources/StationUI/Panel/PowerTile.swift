@@ -11,6 +11,7 @@ struct PowerTile: View {
     private let isLive: Bool
     @Environment(\.localization) private var text
     @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(_ direction: Direction, reading: Reading, isLive: Bool) {
         self.direction = direction
@@ -36,7 +37,9 @@ struct PowerTile: View {
             Text(total.map(text.watts) ?? text(.noValue))
                 .font(.title2.weight(.semibold))
                 .monospacedDigit()
+                .contentTransition(.numericText(value: total ?? 0))
                 .foregroundStyle(isLive ? .primary : .secondary)
+                .animation(reduceMotion ? nil : .smooth(duration: 0.4), value: total)
             ForEach(ports, id: \.port) { port, watts in
                 HStack(spacing: 5) {
                     Image(systemName: port.symbol).frame(width: 14).accessibilityHidden(true)

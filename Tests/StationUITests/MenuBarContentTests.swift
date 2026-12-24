@@ -53,6 +53,22 @@ import Testing
         #expect(content.isCharging == (activity == .charging))
     }
 
+    @Test(arguments: [
+        (ConnectionState.starting, true), (.searching, true), (.choosing, true), (.connecting, true), (.confirming, true),
+        (.live, false), (.bluetoothOff, false), (.needsCredential, false), (.retrying(.noResponse), false),
+    ])
+    func waitsOnlyWhileTheAppIsBusy(connection: ConnectionState, isWaiting: Bool) {
+        var state = PanelState()
+        state.connection = connection
+        #expect(state.isWaiting == isWaiting)
+    }
+
+    @Test func stopsWaitingWhenThereIsSomethingToChoose() {
+        var state = PanelState()
+        (state.connection, state.candidates) = (.choosing, [Candidate(peripheralID: "", station: liveState().station!, brand: "EcoFlow")])
+        #expect(!state.isWaiting)
+    }
+
     @Test func speaksInFull() {
         var state = liveState()
         state.reading?.minutesToFull = 85

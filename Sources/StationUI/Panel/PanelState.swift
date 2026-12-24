@@ -52,6 +52,15 @@ extension PanelState {
     public var isCharging: Bool { isLive && reading?.activity == .charging }
     public var isLow: Bool { isLive && !isCharging && (reading?.battery ?? 100) <= Self.lowBattery }
 
+    /// The app is busy and a result is near, or the panel shows a spinner.
+    public var isWaiting: Bool {
+        switch connection {
+        case .starting, .readingCredential, .connecting, .confirming: true
+        case .searching, .choosing: candidates.isEmpty
+        default: false
+        }
+    }
+
     /// Old readings stay on screen while the app reconnects, but not while the person picks another station.
     var showsReading: Bool { reading != nil && connection != .choosing }
 
