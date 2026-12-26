@@ -78,16 +78,17 @@ cat > "$contents/Info.plist" <<PLIST
 PLIST
 plutil -lint -s "$contents/Info.plist"
 
+# The hardened runtime keeps other programs from loading their code into the app and reading the account ID as the app.
 signing="${SIGNING_PATH:-$HOME/Library/Application Support/Power Station Bar Signing}"
 if ! $zip && [[ -f "$signing/identity" ]]; then
     # The same key every time, so macOS keeps what was allowed to the previous build.
     keychain="$signing/signing.keychain-db"
     security unlock-keychain -p "$(cat "$signing/password")" "$keychain"
     HOME="$signing" security list-keychains -s "$keychain"
-    HOME="$signing" codesign --force --sign "$(cat "$signing/identity")" --keychain "$keychain" "$app"
+    HOME="$signing" codesign --force --options runtime --sign "$(cat "$signing/identity")" --keychain "$keychain" "$app"
 else
     # Ad-hoc: enough for the system to run the app, but macOS takes every build for a different app.
-    codesign --force --sign - "$app"
+    codesign --force --options runtime --sign - "$app"
 fi
 codesign --verify --strict "$app"
 echo "$app $version"
