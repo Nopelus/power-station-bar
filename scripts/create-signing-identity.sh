@@ -1,6 +1,7 @@
 #!/bin/bash
 # Creates a signing key of your own, which build-app.sh then uses for every build. macOS then sees each build as
-# the same app, and access to Bluetooth and the Keychain, once allowed, stays allowed after an update.
+# the same app, and access to Bluetooth, once allowed, stays allowed after an update. The Keychain still asks: without
+# a certificate from Apple it also compares the hash of the build.
 #
 # The key stays in one folder on this Mac. Nothing is added to your login keychain, and nothing is marked as trusted.
 # Never share the folder: whoever has the key can sign an app that macOS takes for this one. The password of the key
