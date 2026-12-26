@@ -5,6 +5,8 @@
 #
 # The version comes from the argument, else from the latest git tag, else it is 0.0.0.
 # BUILD_PATH sets the folder for intermediate files, .build by default.
+# Signs with the key from scripts/create-signing-identity.sh when there is one. SIGNING_PATH sets its folder.
+# Never with --zip: that build is for other people, and a stolen key must not matter to them.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -76,8 +78,17 @@ cat > "$contents/Info.plist" <<PLIST
 PLIST
 plutil -lint -s "$contents/Info.plist"
 
-# Ad-hoc: enough for the system to run the app, but macOS asks before the first launch.
-codesign --force --sign - "$app"
+signing="${SIGNING_PATH:-$HOME/Library/Application Support/Power Station Bar Signing}"
+if ! $zip && [[ -f "$signing/identity" ]]; then
+    # The same key every time, so macOS keeps what was allowed to the previous build.
+    keychain="$signing/signing.keychain-db"
+    security unlock-keychain -p "$(cat "$signing/password")" "$keychain"
+    HOME="$signing" security list-keychains -s "$keychain"
+    HOME="$signing" codesign --force --sign "$(cat "$signing/identity")" --keychain "$keychain" "$app"
+else
+    # Ad-hoc: enough for the system to run the app, but macOS takes every build for a different app.
+    codesign --force --sign - "$app"
+fi
 codesign --verify --strict "$app"
 echo "$app $version"
 

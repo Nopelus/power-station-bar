@@ -22,6 +22,7 @@ git clone https://github.com/Nopelus/power-station-bar.git
 cd power-station-bar
 scripts/test.sh        # run the tests
 scripts/build-app.sh   # build the app into build/
+scripts/create-signing-identity.sh   # optional, once: macOS stops asking for access after every build
 ```
 
 `scripts/test.sh` passes extra arguments to `swift test`, for example `scripts/test.sh --filter EcoFlowTests`.

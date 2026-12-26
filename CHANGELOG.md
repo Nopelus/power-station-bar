@@ -20,6 +20,7 @@ The first version.
 - Sign-in to EcoFlow with Apple or with email and password: the app takes the account ID by itself. A guide for the browser and entering the ID by hand are there too
 - "Pause for 10 Minutes", which frees the station for the phone app
 - "Copy Diagnostics", for reports about a model or a bug
+- `scripts/create-signing-identity.sh`, so that macOS keeps the access you allowed when you build a new version yourself
 
 [Unreleased]: https://github.com/Nopelus/power-station-bar/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/Nopelus/power-station-bar/releases/tag/v0.1.0

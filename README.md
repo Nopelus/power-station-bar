@@ -121,7 +121,7 @@ After that, everything happens between your Mac and the station. To start the ap
 
 **It says the station belongs to another account.** Sign in with the EcoFlow account the station is linked to in the EcoFlow app. If it is someone else's station, click **Choose Another Station**.
 
-**macOS asks for access to the Keychain after an update.** The Keychain remembers which app saved an item by its signature. Without a paid Apple certificate, every version has a new signature, so to macOS the update looks like a different app. Check that the message names Power Station Bar, enter your Mac password and choose **Always Allow**. **Allow** works too, but macOS will ask again next time. If you choose **Deny**, the app can't read the ID until you click **Try Again** and allow it.
+**macOS asks for access to Bluetooth and the Keychain after an update.** macOS recognizes an app by its signature. Without a paid Apple certificate, every version has a new signature, so to macOS the update looks like a different app. Check that the message names Power Station Bar, enter your Mac password and choose **Always Allow**. **Allow** works too, but macOS will ask again next time. If you choose **Deny**, the app can't read the ID until you click **Try Again** and allow it. If you build the app yourself, run `scripts/create-signing-identity.sh` once: your builds then share one signature, and macOS asks only the first time.
 
 **A number looks wrong.** On an untested model, please send a [model report](docs/reporting-a-model.md). Otherwise, open a [bug report](https://github.com/Nopelus/power-station-bar/issues/new?template=bug.yml).
 
