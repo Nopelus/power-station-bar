@@ -45,4 +45,4 @@ By contributing you agree that your work is licensed under the [Apache License 2
 
 ## Releases
 
-For maintainers: move the changelog entries to a section named after the version, then push a tag such as `v0.1.0`. The release workflow tests, builds and publishes the app with a checksum.
+For maintainers: move the changelog entries to a section named after the version, run `scripts/test.sh` and `scripts/build-app.sh 0.1.0 --zip`, push a tag such as `v0.1.0`, and publish the archive as a GitHub release together with `SHA256SUMS.txt`, the output of `shasum -a 256` for it.

@@ -17,7 +17,7 @@ Fixes go into the latest release only.
 - Leaking the account ID, email, password or serial number, for example into logs or diagnostics
 - Data from a nearby Bluetooth device that crashes the app or makes it do something it should not
 - The sign-in guide and the way the account ID gets back to the app
-- The build and release workflow
+- The build scripts and the published archives
 
 Weaknesses in a station's firmware or in a brand's cloud belong to its maker. If Power Station Bar makes one worse, we want to know.
 
